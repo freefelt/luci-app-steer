@@ -133,6 +133,10 @@ save(spec,before);
 assert(!fs.stat(base+'/service-log') && !fs.stat(base+'/reloads'));
 p.ctl=ctl;
 save(base+'/peers','{"out":"home","up":false,"last_down":"отозван NEVER"}'); assert(match(status().warning,/отозван/));
+// steer 2.8.2: причины от клиента xsteer по-английски
+save(base+'/peers','{"out":"home","up":false,"last_down":"the hub does not answer SYN (3000 ms): it is not running, the port is closed or stream mode is off on the hub"}'); assert(match(status().warning,/Хаб не поддерживает/));
+save(base+'/peers','{"out":"home","up":false,"last_down":"the hub did not answer the handshake"}'); assert(match(status().warning,/доступность хаба/));
+save(base+'/peers','{"out":"home","up":false,"last_down":"хаб не ответил на SYN (3000 мс)"}'); assert(match(status().warning,/доступность хаба/));
 save(base+'/status','{"protocol":2,"device_until":1,"token_label":"xs://NEVER"}'); assert(match(status().warning,/истёк/));
 save(base+'/nodes','*\tn0.test.xst\tDE\t\tquic\t0\t0\n \tn1.test.xst\tFR\tПариж\ttcp quic\t78\t12300\n \tn2.test.xst\t\t\ttcp \t21\t2\n \tn3.test.xst\t\t\tquic\t0\t4060086273\n');
 r=nodes(); assert(length(r.nodes)==4 && r.nodes[3].rtt_us===0 && r.nodes[0].selected && r.nodes[1].country=='FR' && r.nodes[1].rtt_us==12300 && r.nodes[2].transports[0]=='tcp',r);

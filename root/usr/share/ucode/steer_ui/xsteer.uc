@@ -81,9 +81,10 @@ function problem(text) {
     if (match(text,/отозван|revoked([^a-z]|$)|процесс вышел \(код 3\)/i)) return fail('revoked','Доступ устройства отозван. Запросите новое приглашение.');
     if (match(text,/ист[её]к|просрочен|expired/i)) return fail('expired','Срок сертификата истёк. Обновите профиль.');
     if (match(text,/одобрени|pending/i)) return fail('pending','Провайдер ещё не одобрил заявку.');
-    if (match(text,/не поддерж|unsupported|режим потока на хабе не включён/i))
+    if (match(text,/не поддерж|unsupported|режим потока на хабе не включён|stream mode is off on the hub/i))
         return fail('unsupported','Хаб не поддерживает выбранный режим. Проверьте транспорт и TLS.');
-    if (match(text,/рукопожатие не прошло|хаб не ответил на SYN/))
+    // steer 2.8.2+: тексты клиента xsteer по-английски (журнал и last_down)
+    if (match(text,/рукопожатие не прошло|хаб не ответил на SYN|does not answer (the fake )?SYN|did not answer the handshake|closed the connection during the handshake|cannot build the handshake/i))
         return fail('handshake','Проверьте доступность хаба и поддержку выбранного режима.');
     return null;
 }
