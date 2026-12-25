@@ -1,4 +1,4 @@
-# SteerKA — форк
+# SteerKA
 
 SteerKA — отдельный проект панели управления Steer (КА — командный ассистент). Основан на [splify2/luci-app-steer](https://github.com/splify2/luci-app-steer); ядро — [splify2/steer](https://github.com/splify2/steer).
 
