@@ -39,6 +39,7 @@
           "zapret2_exclude",
           "remote_status",
           "remote_journal",
+          "telegram_get",
           "node_ping"
         ]
       }
@@ -91,7 +92,9 @@
           "remote_pair",
           "remote_confirm",
           "remote_cancel",
-          "remote_revoke"
+          "remote_revoke",
+          "telegram_set",
+          "telegram_test"
         ]
       }
     }

@@ -11,6 +11,7 @@ import { xsMasked, xsRestore } from '../xsteer'
 import pkg from '../../package.json'
 import { jobTick, startTask, taskFor } from '../ui/tasks'
 import { Lan } from './Devices'
+import TelegramSettings from './Telegram'
 
 /* Плагины ядра, которые знает панель: что дают человеку. Порядок — по пользе. */
 const PLUGINS: { id: string; name: string; text: string; color: string; mark: string }[] = [
@@ -35,6 +36,7 @@ export default function Settings({ onRemote, version }: { onRemote?: () => void;
           {onRemote && <Block title="Удалённый доступ" actions={<Btn sm onClick={onRemote}>Открыть</Btn>}
             note="Панель этого роутера с телефона вне дома через ноду xsteer." children={null} />}
           <UpdatesCard />
+          <TelegramSettings />
           {st.state?.mode === 'write' && <Takeover block />}
           <Lists />
           <RawSpec />

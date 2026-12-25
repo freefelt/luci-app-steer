@@ -211,6 +211,10 @@ function live_device(p,id) {
 }
 // Включить, выключить или узнать (без endpoint и off) уведомления этого устройства. dev подставляет
 // помощник удалённого доступа: устройство меняет только свою подписку.
+function telegram_on(p) {
+    const v=decode(local_text((p.uiState ?? '/etc/steer-ui')+'/telegram.json',65536));
+    return type(v)=='object' && v.enabled===true;
+}
 export function push_set(p,a) {
     if (type(a)!='object' || !live_device(p,a.dev)) return fail('device','Уведомления включаются в приложении удалённого доступа.');
     const s=push_load(p);
@@ -222,7 +226,7 @@ export function push_set(p,a) {
     }
     if (a.off===true || a.endpoint!=null) {
         if (!push_save(p,s)) return fail('io','Не удалось сохранить подписку.');
-        if (p.notifyCron) p.notifyCron(length(keys(s))>0);
+        if (p.notifyCron) p.notifyCron(length(keys(s))>0 || telegram_on(p));
     }
     return {ok:true,on:!!s[a.dev]};
 };

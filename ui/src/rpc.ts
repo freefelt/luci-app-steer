@@ -107,6 +107,8 @@ export interface DnsLogReply { upstreams?: DnsUp[]; names?: DnsName[]; running?:
 export interface ConnRow { family?: string; proto?: string; src?: string; sport?: number; dst?: string; dport?: number; mark?: string; out?: string | null; state?: string; packets?: number; bytes?: number; reply_packets?: number; reply_bytes?: number }
 export interface ConnsReply { conns?: ConnRow[]; shown?: number; total?: number; truncated?: boolean }
 export interface JournalReply { lines?: string }
+export type TelegramEvents = Record<'core' | 'core_up' | 'down' | 'up' | 'update' | 'boot', boolean>
+export interface TelegramConfig { ok: true; enabled: boolean; chat: string; name: string; token_set: boolean; events: TelegramEvents }
 export type PatchOp = { op: 'set'; path: (string | number)[]; value: Json } | { op: 'del'; path: (string | number)[] }
   | { op: 'insert'; path: (string | number)[]; value: Json } | { op: 'move'; path: (string | number)[]; to: number }
 export type FileOp = { path: string; rev: string; awg: AwgSections } | { path: string; text: string } | { path: string; url: string } | { path: string; rev: string; patch: PatchOp[] }
@@ -165,6 +167,9 @@ export const rpc = {
   dnsLog: () => call<DnsLogReply>('dns_log'),
   conns: () => call<ConnsReply>('conns'),
   journal: (limit?: number) => call<JournalReply>('journal', limit ? { limit } : {}),
+  telegramGet: () => call<TelegramConfig>('telegram_get'),
+  telegramSet: (a: { enabled: boolean; token?: string; chat: string; name: string; events: TelegramEvents }) => call<TelegramConfig>('telegram_set', a),
+  telegramTest: () => call<{ ok: true }>('telegram_test'),
   catalog: () => call<Catalog>('catalog'),
   coreStatus: () => call<CoreStatus>('core_status'),
   coreInstall: () => call<{ job: string }>('core_install'),

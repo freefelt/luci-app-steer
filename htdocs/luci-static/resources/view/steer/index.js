@@ -18,13 +18,14 @@ var methodArgs = {
 	zapret2_service: ['action'], zapret2_log: [], zapret2_latest: ['force'], zapret2_exclude: [], zapret2_exclude_set: ['text', 'fetch'], zapret2_conf: ['action'],
 	remote_status: [], remote_journal: ['limit'], remote_set: ['enabled', 'label', 'host', 'profile'], remote_pair: [],
 	remote_confirm: ['id', 'sas', 'role', 'days', 'name'], remote_cancel: ['id'], remote_revoke: ['id'],
+	telegram_get: [], telegram_set: ['enabled', 'token', 'chat', 'name', 'events'], telegram_test: [],
 	warp_zm_status: [], spec_history: [], spec_history_get: ['id'], warp_zm: ['cmd', 'count', 'repick', 'minutes', 'cfg'],
 	select: ['group', 'member', 'auto'], subs: [], sub_set: ['path', 'every'], sub_refresh: ['path'], fetch_lists: [], lists_source: ['url', 'reset'], list_view: ['name', 'list', 'q', 'limit'], engine: ['action']
 };
 
 // Unbatched calls with a long timeout: they download, install or rebuild.
 var longCalls = ['zm_migrate_preview', 'sub_refresh', 'core_status', 'core_install', 'update_status', 'awg_status', 'awg_install', 'node_ping',
-	'zapret2_apply', 'zapret2_game', 'zapret2_discord', 'zapret2_service', 'zapret2_latest', 'zapret2_exclude_set', 'zapret2_conf', 'warp_zm', 'apply', 'fetch_lists'];
+	'zapret2_apply', 'zapret2_game', 'zapret2_discord', 'zapret2_service', 'zapret2_latest', 'zapret2_exclude_set', 'zapret2_conf', 'warp_zm', 'telegram_test', 'apply', 'fetch_lists'];
 
 function loadBundle() {
 	if (!bundle) {

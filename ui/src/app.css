@@ -1069,3 +1069,8 @@ button.sr-svc:disabled { cursor: not-allowed; }
 .sr-sk-line.w30 { width: 30%; } .sr-sk-line.w40 { width: 40%; } .sr-sk-line.w60 { width: 60%; } .sr-sk-line.w70 { width: 70%; } .sr-sk-line.w80 { width: 80%; }
 @keyframes sr-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .sr-sk-line { animation: none; } }
+
+/* Telegram-события: настоящие галочки, как просили. */
+.sr-tg-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; margin-top: 6px; }
+.sr-tg-event { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--an-text-secondary); cursor: pointer; }
+.sr-tg-event input { width: 16px; height: 16px; accent-color: var(--an-accent); flex: none; }

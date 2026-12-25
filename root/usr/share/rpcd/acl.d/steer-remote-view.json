@@ -18,7 +18,8 @@
           "core_status",
           "update_status",
           "xsteer_pending",
-          "zapret2_status"
+          "zapret2_status",
+          "telegram_get"
         ]
       }
     }
