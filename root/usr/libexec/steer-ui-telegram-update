@@ -1,0 +1,35 @@
+#!/usr/bin/ucode
+'use strict';
+// Отдельная периодическая проверка обновлений для Telegram: это не событие ядра,
+// поэтому раз в 6 часов watcher запускает её фоном. Один и тот же набор версий не повторяем.
+import * as fs from 'fs';
+import {adapter,decode,local_text} from 'steer_ui.platform';
+import {replace_file} from 'steer_ui.files';
+import {update_status} from 'steer_ui.update';
+import {telegram_enabled,telegram_events,telegram_get,telegram_send} from 'steer_ui.telegram';
+const p=adapter();
+if (!telegram_enabled(p) || telegram_events(p).update===false) exit(0);
+const u=update_status(p,{});
+const parts=[];
+if (u?.core?.available) push(parts,'ядро '+(u.core.latest ?? ''));
+if (u?.ui?.available) push(parts,'SteerUI '+(u.ui.latest ?? ''));
+if (!length(parts)) exit(0);
+const key=join(',',parts);
+const base=p.uiState ?? '/etc/steer-ui';
+const dir=base+'/telegram-update.json';
+function last() { const v=decode(local_text(dir,65536)); return type(v)=='object' ? v.last ?? '' : ''; }
+function queued(text) {
+    const f=fs.open('/tmp/steer-ui-telegram.queue','a',384);
+    if (!f) return false;
+    const ok=f.write(text+'\n')===length(text)+1;
+    f.close();
+    return ok;
+}
+if (last()===key) exit(0);
+const name=telegram_get(p).name || 'роутер';
+const text='🔄 '+name+': есть обновления: '+join(', ',parts);
+if (telegram_send(p,text) || queued(text)) {
+    if (!fs.lstat(base)) fs.mkdir(base,448);
+    replace_file(base+'/.telegram-update.json.tmp',dir,sprintf('%J\n',{last:key}));
+}
+exit(0);

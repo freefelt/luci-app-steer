@@ -7,7 +7,7 @@ import {replace_file} from 'steer_ui.files';
 import {push_targets} from 'steer_ui.remote';
 
 const FILE='telegram.json';
-const KEYS={core:true,core_up:true,down:true,up:true,switch:true,error:true,boot:true};
+const KEYS={core:true,core_up:true,down:true,up:true,switch:true,error:true,update:true,boot:true};
 const TOKEN=/^[0-9]{5,}:[A-Za-z0-9_-]{20,}$/;
 const CHAT=/^-?[0-9]{1,20}$/;
 function dir(p) { return p.uiState ?? '/etc/steer-ui'; };

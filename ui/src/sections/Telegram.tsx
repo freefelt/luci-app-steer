@@ -10,10 +10,11 @@ const EVENT_ROWS: { k: keyof TelegramEvents; label: string; hint: string }[] = [
   { k: 'up', label: 'Выход восстановлен', hint: 'Недоступные выходы вернулись' },
   { k: 'switch', label: 'Выход переключился', hint: 'Сторож перевёл выход на другое устройство' },
   { k: 'error', label: 'Ошибка конфигурации', hint: 'Ядро не смогло перечитать спеку' },
+  { k: 'update', label: 'Есть обновления', hint: 'Ядро или SteerUI: проверяется в фоне раз в 6 часов' },
   { k: 'boot', label: 'Роутер перезапущен', hint: 'После перезагрузки' },
 ]
 
-const DEFAULT_EVENTS: TelegramEvents = { core: true, core_up: true, down: true, up: true, switch: true, error: true, boot: true }
+const DEFAULT_EVENTS: TelegramEvents = { core: true, core_up: true, down: true, up: true, switch: true, error: true, update: true, boot: true }
 
 /** Уведомления в Telegram: настройки отдельного роутера, токен не показывается после сохранения. */
 export default function TelegramSettings() {

@@ -98,7 +98,9 @@ main() {
     rm -f "$FIFO"; mkfifo "$FIFO" || exit 1
     ( while :; do sleep 30; flush_queue; done ) &
     retry=$!
-    trap 'kill $retry 2>/dev/null; rm -f "$FIFO"; exit 0' EXIT INT TERM
+    ( while :; do /usr/libexec/steer-ui-telegram-update; sleep 21600; done ) &
+    upd=$!
+    trap 'kill $retry $upd 2>/dev/null; rm -f "$FIFO"; exit 0' EXIT INT TERM
     connected=0; ever=0
     while :; do
         steer subscribe > "$FIFO" 2>/dev/null &
