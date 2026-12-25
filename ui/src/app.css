@@ -1074,3 +1074,7 @@ button.sr-svc:disabled { cursor: not-allowed; }
 .sr-tg-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; margin-top: 6px; }
 .sr-tg-event { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--an-text-secondary); cursor: pointer; }
 .sr-tg-event input { width: 16px; height: 16px; accent-color: var(--an-accent); flex: none; }
+
+/* Состояние ядра — под версией SteerKA, а не в подвале меню. */
+.sr-brand .sr-brand-core{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;line-height:1.2;color:var(--an-text-muted)}
+.sr-brand .sr-brand-core .sr-dot{width:7px;height:7px}

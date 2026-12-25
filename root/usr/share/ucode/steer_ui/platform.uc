@@ -29,7 +29,7 @@ export function release_field(p,name) {
     return null;
 };
 export function since(v,minor) {
-    const m=type(v)=='string' && match(v,/^([0-9]+)\.([0-9]+)\.[0-9]+([-+].*)?$/);
+    const m=type(v)=='string' && match(v,/^([0-9]+)\.([0-9]+)\.[0-9]+([-+A-Za-z].*)?$/);
     return m && (int(m[1],10)>2 || (int(m[1],10)==2 && int(m[2],10)>=minor));
 };
 export function core_version(p) {

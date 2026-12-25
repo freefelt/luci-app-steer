@@ -11,7 +11,7 @@ const valid_target=t=>t==='core' || t==='ui';
 const invalid_target=()=>fail('invalid_args','Укажите, что обновить: ядро или панель.');
 function version(s,kind) {
     if (type(s)!='string' || length(s)>128 || index(s,chr(0))>=0) return null;
-    const m=match(s,kind=='core' ? /^([0-9]+\.[0-9]+\.[0-9]+)$/ :
+    const m=match(s,kind=='core' ? /^([0-9]+\.[0-9]+\.[0-9]+(?:ka[0-9]+)?)$/ :
         kind=='opkg' ? /^([0-9]+\.[0-9]+\.[0-9]+)-r?([0-9]+)$/ : /^([0-9]+\.[0-9]+\.[0-9]+)-r([0-9]+)$/);
     return m?.[0]===s ? m[1]+(kind=='core' ? '' : '-r'+m[2]) : null;
 }

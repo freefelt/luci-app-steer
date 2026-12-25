@@ -61,10 +61,12 @@ files=""
 if [ "$want_core" = 1 ]; then
 	say "Ядро Steer"
 	ver=$(fetch "$CORE_RAW/VERSION" "$TMP/CORE_VERSION" && tr -d ' \r\n' < "$TMP/CORE_VERSION")
-	case "$ver" in [0-9]*.[0-9]*.[0-9]*) ;; *) die "странная версия ядра: $ver" ;; esac
+	printf '%s' "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(ka[0-9]+)?$' || die "странная версия ядра: $ver"
 	name="steer-core-$ver-1_$ARCH.$EXT"
 	have=$(installed_ver steer-core)
-	if [ "$check" = 0 ] && [ -n "$have" ] && newer_or_same "${have%%-*}" "$ver"; then
+	expected=""
+	case "$ver" in *ka*) expected="${ver%%ka*}-r${ver##*ka}" ;; *) expected="$ver-1" ;; esac
+	if [ "$check" = 0 ] && [ -n "$have" ] && { [ "$have" = "$ver" ] || [ "$have" = "$expected" ] || [ "$have" = "$ver-r1" ]; }; then
 		ok "ядро уже стоит $have — оставляю"
 	else
 		fetch "$CORE_RAW/SHA256SUMS" "$TMP/CORE_SUMS"

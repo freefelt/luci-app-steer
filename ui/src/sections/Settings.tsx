@@ -47,6 +47,7 @@ export default function Settings({ onRemote, version }: { onRemote?: () => void;
             <div class="sr-kv"><span>Версия панели</span><b>{version ?? pkg.version}</b></div>
             <div class="sr-kv"><span>Режим</span><b>{st.state?.mode === 'write' ? 'изменения разрешены' : 'только просмотр'}</b></div>
             <div class="sr-kv"><span>Ревизия настроек</span><b class="sr-mono">{str(st.state?.rev).replace(/^sha256:/, '').slice(0, 12) || '—'}</b></div>
+            <div class="sr-kv"><span>Поддержать проект</span><a href="https://pay.cloudtips.ru/p/fb925110" target="_blank" rel="noopener noreferrer">Открыть страницу поддержки</a></div>
           </Block>
         </div>
       </div>
@@ -384,7 +385,7 @@ function History() {
   if (!hasMethod('spec_history') || (items !== null && !items.length && !err)) return null
   const take = async (id: string, at: number) => {
     if (busy || !st.draft) return
-    if (!(await askConfirm(`Положить в черновик настройки от ${new Date(at * 1000).toLocaleString('ru-RU')}? Текущие несохранённые правки заменятся; на роутер они попадут только после «Сохранить и применить».`, { title: 'Загрузить прежние настройки?', ok: 'В черновик' }))) return
+    if (!(await askConfirm(`Положить в черновик настройки от ${new Date(at * 1000).toLocaleString('ru-RU')}? Текущие несохранённые правки заменятся; на роутер они попадут только после «Сохранить и применить».`, { title: 'Загрузить прежние настройки?', ok: 'Загрузить в черновик' }))) return
     setBusy(id); setErr('')
     try {
       const { spec } = await rpc.specHistoryGet(id)
@@ -395,7 +396,7 @@ function History() {
     setBusy('')
   }
   return (
-    <Block title="История настроек" note="Перед каждым применением роутер сохраняет прежнюю версию, последние пять">
+    <Block title="История настроек" note="Встроенная история SteerKA: роутер хранит последние пять конфигураций перед применением. Кнопка загружает выбранную версию в черновик панели; на роутер она попадёт только после «Сохранить и применить».">
       {err && <p class="sr-small sr-callout bad">{err}</p>}
       {items === null ? <Spin /> : <div class="sr-list">
         {items.map((h) => (
@@ -404,7 +405,7 @@ function History() {
               <div>{new Date(h.at * 1000).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
               <div class="sr-small sr-muted">{h.outputs}{'\u00a0'}{plural(h.outputs, 'подключение', 'подключения', 'подключений')} · {h.rules}{'\u00a0'}{plural(h.rules, 'правило', 'правила', 'правил')}</div>
             </div>
-            {w && <Btn sm disabled={!!busy || !st.draft} onClick={() => void take(h.id, h.at)} style={{ flexShrink: 0 }}>{busy === h.id ? 'Загружаю…' : 'В черновик'}</Btn>}
+            {w && <Btn sm disabled={!!busy || !st.draft} onClick={() => void take(h.id, h.at)} style={{ flexShrink: 0 }}>{busy === h.id ? 'Загружаю…' : 'Загрузить в черновик'}</Btn>}
           </div>
         ))}
       </div>}

@@ -63,7 +63,7 @@ export function core_release(p,tmp) {
     const status=core_fetch(p,'VERSION',tmp,true), raw=local_text(tmp,128);
     fs.unlink(tmp);
     if (status!=200) return fail('download','Не удалось скачать версию steer-core. Проверьте подключение к сети.');
-    const m=raw && index(raw,chr(0))<0 && match(raw,/^([0-9]+\.[0-9]+\.[0-9]+)(\r?\n)?$/);
+    const m=raw && index(raw,chr(0))<0 && match(raw,/^([0-9]+\.[0-9]+\.[0-9]+(?:ka[0-9]+)?)(\r?\n)?$/);
     return m && m[0]===raw ? {ok:true,version:m[1]} : fail('version','Некорректный номер версии steer-core в репозитории.');
 };
 export function cached_release(p,key,release,force) {

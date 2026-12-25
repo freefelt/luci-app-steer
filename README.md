@@ -1,6 +1,6 @@
 # SteerKA
 
-SteerKA — отдельный проект панели управления Steer (КА — командный ассистент). Основан на [splify2/luci-app-steer](https://github.com/splify2/luci-app-steer); ядро — [splify2/steer](https://github.com/splify2/steer).
+SteerKA — отдельный проект панели управления Steer. Основан на [splify2/luci-app-steer](https://github.com/splify2/luci-app-steer); ядро — [splify2/steer](https://github.com/splify2/steer).
 
 Версия панели — 1.0.0. Ядро Steer остаётся отдельным форком и не переименовывается.
 

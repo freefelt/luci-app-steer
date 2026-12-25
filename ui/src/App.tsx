@@ -105,7 +105,11 @@ export default function App() {
             if (e.detail !== 3) return
             window.dispatchEvent(new Event('steer:check-updates'))
           }}><Logo size={34} /></span>
-          <div><div class="sr-brand-name">SteerKA</div><div class="sr-brand-ver">{uiVer ?? pkg.version}{core?.version ? ` · steer ${core.version}` : ''}</div></div>
+          <div>
+            <div class="sr-brand-name">SteerKA</div>
+            <div class="sr-brand-ver">{uiVer ?? pkg.version}{core?.version ? ` · steer ${core.version}` : ''}</div>
+            <div class="sr-brand-core"><Dot tone={coreTone} /><span>{coreText}</span></div>
+          </div>
         </div>
         <nav class="sr-nav" aria-label="Разделы">
           {SECTIONS.filter((s) => s.id !== 'remote' || !isRemote()).map((s) => (
@@ -120,17 +124,10 @@ export default function App() {
         <div class="sr-rail-foot">
           {!pwa && <Updates />}
           <div class="sr-links">
-            <a class="sr-nav-item" href="https://t.me/ssplify" target="_blank" rel="noopener noreferrer"><Icon name="chat" size={18} />Чат в Telegram</a>
-            <a class="sr-nav-item" href="https://pay.cloudtips.ru/p/fb925110" target="_blank" rel="noopener noreferrer"><Icon name="heart" size={18} />Поддержать проект</a>
             {pwa && <button type="button" class="sr-nav-item" onClick={() => { setDrawer(false); window.dispatchEvent(new Event('steer:check-updates')) }}><Icon name="refresh" size={18} />Проверить обновления</button>}
             {pwa?.push && <PushToggle push={pwa.push} />}
             {pwa?.home && <a class="sr-nav-item" href={pwa.home}><Icon name="arrow" size={18} />Я дома — открыть панель роутера</a>}
             {pwa && <button type="button" class="sr-nav-item" onClick={pwa.logout}><Icon name="power" size={18} />Выйти</button>}
-          </div>
-          {/* Версия ядра уже в шапке рядом с логотипом. Здесь только лампа состояния. */}
-          <div class="sr-core">
-            <Dot tone={coreTone} />
-            <span>{coreText}</span>
           </div>
         </div>
       </aside>
