@@ -1,6 +1,6 @@
 #!/bin/sh
 # Установка форка Steer и SteerKA на OpenWrt одной командой:
-#   sh -c "$(wget -qO- https://raw.githubusercontent.com/freefelt/luci-app-steer/main/steerui.sh)"
+#   sh -c "$(wget -qO- https://raw.githubusercontent.com/freefelt/luci-app-steer/main/steerka.sh)"
 # Флаги: --core-only, --ui-only, --yes, --check.
 set -eu
 
