@@ -8,11 +8,12 @@ const EVENT_ROWS: { k: keyof TelegramEvents; label: string; hint: string }[] = [
   { k: 'core_up', label: 'Steer запущен', hint: 'Ядро снова работает' },
   { k: 'down', label: 'Выход недоступен', hint: 'Подключение или VPN упал' },
   { k: 'up', label: 'Выход восстановлен', hint: 'Недоступные выходы вернулись' },
-  { k: 'update', label: 'Есть обновления', hint: 'Ядро или SteerUI' },
+  { k: 'switch', label: 'Выход переключился', hint: 'Сторож перевёл выход на другое устройство' },
+  { k: 'error', label: 'Ошибка конфигурации', hint: 'Ядро не смогло перечитать спеку' },
   { k: 'boot', label: 'Роутер перезапущен', hint: 'После перезагрузки' },
 ]
 
-const DEFAULT_EVENTS: TelegramEvents = { core: true, core_up: true, down: true, up: true, update: true, boot: true }
+const DEFAULT_EVENTS: TelegramEvents = { core: true, core_up: true, down: true, up: true, switch: true, error: true, boot: true }
 
 /** Уведомления в Telegram: настройки отдельного роутера, токен не показывается после сохранения. */
 export default function TelegramSettings() {
@@ -51,7 +52,7 @@ export default function TelegramSettings() {
     setBusy('')
   }
   return (
-    <Block title="Уведомления в Telegram" note="События этого роутера; в каждом сообщении имя роутера. Токен бота хранится только на роутере.">
+    <Block title="Уведомления в Telegram" note="События приходят сразу через steer subscribe; в каждом сообщении имя роутера. Проверка обновлений — кнопкой в настройках. Токен хранится только на роутере.">
       {err && <div class="sr-callout bad" style={{ marginBottom: 10 }}>{err}</div>}
       {ok && <div class="sr-callout" style={{ marginBottom: 10 }} role="status">{ok}</div>}
       {!cfg && !err ? <p class="sr-small sr-muted">Читаю настройки…</p> : (

@@ -7,7 +7,7 @@ import {replace_file} from 'steer_ui.files';
 import {push_targets} from 'steer_ui.remote';
 
 const FILE='telegram.json';
-const KEYS={core:true,core_up:true,down:true,up:true,update:true,boot:true};
+const KEYS={core:true,core_up:true,down:true,up:true,switch:true,error:true,boot:true};
 const TOKEN=/^[0-9]{5,}:[A-Za-z0-9_-]{20,}$/;
 const CHAT=/^-?[0-9]{1,20}$/;
 function dir(p) { return p.uiState ?? '/etc/steer-ui'; };
@@ -58,7 +58,8 @@ export function telegram_set(p,a) {
     if (c.enabled===true && (!type(c.token) || !match(c.token,TOKEN) || !type(c.chat) || !match(c.chat,CHAT)))
         return fail('invalid_args','Для включения уведомлений нужны токен бота и Chat ID.');
     if (!save(p,c)) return fail('io','Не удалось сохранить настройки Telegram.');
-    if (p.notifyCron) p.notifyCron(c.enabled===true || length(push_targets(p))>0);
+    if (p.notifyCron) p.notifyCron(length(push_targets(p))>0);
+    if (p.command) p.command(['/etc/init.d/steer-ui-telegram','restart'],10,true);
     return telegram_get(p);
 };
 export function telegram_test(p) {

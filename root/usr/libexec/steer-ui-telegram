@@ -1,0 +1,126 @@
+#!/bin/sh
+# Telegram-уведомления по событиям ядра: слушает steer subscribe и отправляет сразу.
+# Настройки — /etc/steer-ui/telegram.json (общие для всех событий этого роутера).
+set -u
+CFG="${CFG:-/etc/steer-ui/telegram.json}"
+QUEUE="${QUEUE:-/tmp/steer-ui-telegram.queue}"
+BOOTED="${BOOTED:-/tmp/steer-ui-telegram.booted}"
+STATE="${STATE:-/tmp/steer-ui-telegram.state}"
+FIFO="/tmp/steer-ui-telegram.fifo.$$"
+LAST=''
+NAME=''
+TOKEN=''
+CHAT=''
+
+json() { jsonfilter -i "$CFG" -e "@.$1" 2>/dev/null; }
+on() { [ "$(json "events.$1")" != "false" ]; }
+field() { printf '%s' "$1" | sed -n "s/.*\"$2\":\"\([^\"]*\)\".*/\1/p"; }
+send_raw() {
+    [ -n "$TOKEN" ] && [ -n "$CHAT" ] || return 1
+    resp="$(curl -sS --connect-timeout 8 --max-time 15 \
+        --data-urlencode "chat_id=$CHAT" --data-urlencode "text=$1" \
+        "https://api.telegram.org/bot${TOKEN}/sendMessage" 2>/dev/null)"
+    case "$resp" in *'"ok":true'*) return 0 ;; esac
+    return 1
+}
+queue() { printf '%s\n' "$1" >> "$QUEUE"; }
+send() {
+    send_raw "$1" && return 0
+    queue "$1"
+    return 1
+}
+flush_queue() {
+    [ -s "$QUEUE" ] || return 0
+    work="$QUEUE.work.$$"
+    mv "$QUEUE" "$work" 2>/dev/null || return 0
+    while IFS= read -r line; do
+        send_raw "$line" || queue "$line"
+    done < "$work"
+    rm -f "$work"
+}
+notify() { # КЛЮЧ ТЕКСТ
+    on "$1" || return 0
+    [ "$2" = "$LAST" ] && return 0
+    LAST="$2"
+    send "$2"
+}
+handle() {
+    evn="$(field "$1" ev)"
+    case "$evn" in
+        failed)
+            out="$(field "$1" out)"; onfail="$(field "$1" on_fail)"
+            case "$out" in *.*) return 0 ;; esac
+            notify down "⚠️ $NAME: выход $out недоступен (режим: ${onfail:-неизвестен})"
+            ;;
+        switched)
+            out="$(field "$1" out)"; from="$(field "$1" from)"; to="$(field "$1" to)"; why="$(field "$1" why)"
+            case "$out" in *.*) return 0 ;; esac
+            [ "$why" = start ] && return 0
+            if [ -z "$from" ]; then
+                notify up "✅ $NAME: выход $out снова работает (через ${to:-?})"
+            else
+                msg="🔀 $NAME: выход $out переключился: $from → $to"
+                [ -n "$why" ] && msg="$msg (причина: $why)"
+                notify switch "$msg"
+            fi
+            ;;
+        helper-down)
+            out="$(field "$1" out)"; helper="$(field "$1" helper)"; why="$(field "$1" why)"
+            notify down "⚠️ $NAME: помощник ${helper:-?} выхода $out недоступен${why:+: $why}"
+            ;;
+        helper-up)
+            out="$(field "$1" out)"; helper="$(field "$1" helper)"
+            notify up "✅ $NAME: помощник ${helper:-?} выхода $out снова работает"
+            ;;
+        revived)
+            out="$(field "$1" out)"; dev="$(field "$1" dev)"
+            notify up "✅ $NAME: выход $out восстановлен (${dev:-?})"
+            ;;
+        spec-error)
+            msg="$(field "$1" message)"
+            notify error "⚠️ $NAME: ошибка конфигурации Steer${msg:+: $msg}"
+            ;;
+    esac
+    return 0
+}
+main() {
+    [ -f "$CFG" ] || exit 0
+    [ "$(json enabled)" = true ] || exit 0
+    TOKEN="$(json token)"; CHAT="$(json chat)"; NAME="$(json name)"
+    [ -n "$TOKEN" ] && [ -n "$CHAT" ] || exit 0
+    NAME="$(printf '%s' "${NAME:-роутер}" | tr '\n\r' '  ')"
+    # Один раз после загрузки — сообщение о перезагрузке (если это не ручной перезапуск службы).
+    if [ ! -e "$BOOTED" ] && on boot; then
+        up="$(cut -d. -f1 /proc/uptime 2>/dev/null || echo 9999)"
+        if [ "${up:-9999}" -lt 600 ]; then send "🔁 $NAME: роутер перезапущен"; fi
+        : > "$BOOTED"
+    fi
+    rm -f "$FIFO"; mkfifo "$FIFO" || exit 1
+    ( while :; do sleep 30; flush_queue; done ) &
+    retry=$!
+    trap 'kill $retry 2>/dev/null; rm -f "$FIFO"; exit 0' EXIT INT TERM
+    connected=0; ever=0
+    while :; do
+        steer subscribe > "$FIFO" 2>/dev/null &
+        spid=$!
+        while IFS= read -r ev; do
+            if [ "$connected" = 0 ] && [ -n "$(field "$ev" cmd)" ] && [ -z "$(field "$ev" ev)" ]; then
+                connected=1; ever=1
+                [ "$(cat "$STATE" 2>/dev/null)" = down ] && notify core_up "✅ $NAME: ядро Steer запущено"
+                printf 'up\n' > "$STATE"
+                continue
+            fi
+            handle "$ev"
+        done < "$FIFO"
+        wait "$spid" 2>/dev/null
+        if [ "$connected" = 1 ]; then
+            connected=0
+            printf 'down\n' > "$STATE"
+            notify core "🛑 $NAME: ядро Steer остановлено"
+        else
+            printf 'down\n' > "$STATE"
+        fi
+        sleep 5
+    done
+}
+main
