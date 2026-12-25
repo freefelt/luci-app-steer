@@ -65,7 +65,7 @@ if [ "$want_core" = 1 ]; then
 	name="steer-core-$ver-1_$ARCH.$EXT"
 	have=$(installed_ver steer-core)
 	expected=""
-	case "$ver" in *ka*) expected="${ver%%ka*}-r${ver##*ka}" ;; *) expected="$ver-1" ;; esac
+	case "$ver" in *ka*) expected="${ver%%ka*}.${ver##*ka}-r1" ;; *) expected="$ver-r1" ;; esac
 	if [ "$check" = 0 ] && [ -n "$have" ] && { [ "$have" = "$ver" ] || [ "$have" = "$expected" ] || [ "$have" = "$ver-r1" ]; }; then
 		ok "ядро уже стоит $have — оставляю"
 	else
