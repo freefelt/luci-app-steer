@@ -1,4 +1,4 @@
-// SteerUI снаружи (/r/ на ноде): держит оболочку, сначала сеть. WebSocket не трогает.
+// SteerKA снаружи (/r/ на ноде): держит оболочку, сначала сеть. WebSocket не трогает.
 // Код привязки живёт во фрагменте ссылки и сюда не попадает.
 const CACHE = 'steer-ui-remote-@STEER_ASSET_VERSION@';
 const SHELL = ['/r/', '/r/manifest.webmanifest', '/r/icon-192.png', '/r/boot.js?v=@STEER_ASSET_VERSION@',
@@ -24,7 +24,7 @@ const TEXT = {
   core_up: () => 'Ядро Steer снова работает',
   down: (n) => n > 1 ? `Не работают выходы: ${n}` : 'Выход не работает',
   up: () => 'Все выходы снова работают',
-  update: () => 'Есть обновление Steer или SteerUI',
+  update: () => 'Есть обновление Steer или SteerKA',
   test: () => 'Проверка уведомлений: всё работает',
 };
 function label(dev) {

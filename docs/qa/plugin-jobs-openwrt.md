@@ -37,7 +37,7 @@ $ ubus call steer-ui plugin_job '{"job":"00000000-0000-0000-0000-000000000000"}'
 Это вызовы функций установленного ucode-бэкенда, **не** ответы рабочего ubus-объекта. Для проверки использовался временный подписанный архив без исполняемого кода, хуков, сетевых видов и системных зависимостей. Каталоги модулей, ключей, состояния, семени, tmp и сокет изолированы под `/tmp`; настроенных репозиториев и демона там нет. Закрытый тестовый ключ на роутер не копировался. После установки ядро само очистило использованный архив.
 
 ```text
-seed: [ { "id": "steer-ui-smoke", "name": "SteerUI test", "version": "1.0.0", "source": "seed", "needs_network": false, "installed": false } ]
+seed: [ { "id": "steer-ui-smoke", "name": "SteerKA test", "version": "1.0.0", "source": "seed", "needs_network": false, "installed": false } ]
 install: { "ok": true, "job": "ba4dbacf-cfe9-4d3a-a0a6-6563ec2caa6a" }
 job: { "ok": true, "state": "done", "version": "1.0.0", "log_tail": "steer-ui-smoke из сети не встал (плагина steer-ui-smoke нет ни в одном репозитории) — ставлю из семени\nпроверка подписи steer-ui-smoke\nsteer-ui-smoke 1.0.0 на месте\nпроверка здоровья steer-ui-smoke\nсемя: убраны архивы стоящих плагинов (steer-ui-smoke 1.0.0) — освобождено 1 КБ" }
 remove: { "ok": true, "job": "96bbc2bc-3475-46e6-b86c-4a2cec864d86" }

@@ -1,6 +1,6 @@
 {
-  "name": "SteerUI снаружи",
-  "short_name": "SteerUI",
+  "name": "SteerKA снаружи",
+  "short_name": "SteerKA",
   "description": "Панель Steer на роутере вне дома: через ноду, со сквозным шифрованием",
   "lang": "ru",
   "id": "/r/",

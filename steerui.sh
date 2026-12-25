@@ -1,5 +1,5 @@
 #!/bin/sh
-# Установка форка Steer и SteerUI на OpenWrt одной командой:
+# Установка форка Steer и SteerKA на OpenWrt одной командой:
 #   sh -c "$(wget -qO- https://raw.githubusercontent.com/freefelt/luci-app-steer/main/steerui.sh)"
 # Флаги: --core-only, --ui-only, --yes, --check.
 set -eu
@@ -53,9 +53,9 @@ newer_or_same() {
 	[ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n1)" = "$1" ]
 }
 
-printf "${G}Steer + SteerUI (форк freefelt) — установка${N}\n\n"
+printf "${G}Steer + SteerKA (форк freefelt) — установка${N}\n\n"
 say "Роутер: OpenWrt ${DISTRIB_RELEASE:-?}, $ARCH, пакеты $PM"
-[ -z "$(installed_ver splify2)" ] || warn "Стоит splify2: SteerUI будет работать только на чтение, пока вы не перейдёте."
+[ -z "$(installed_ver splify2)" ] || warn "Стоит splify2: SteerKA будет работать только на чтение, пока вы не перейдёте."
 
 files=""
 if [ "$want_core" = 1 ]; then
@@ -77,13 +77,13 @@ if [ "$want_core" = 1 ]; then
 fi
 
 if [ "$want_ui" = 1 ]; then
-	say "Панель SteerUI"
+	say "Панель SteerKA"
 	uv=$(fetch "$UI_RAW/VERSION" "$TMP/UI_VERSION" && tr -d ' \r\n' < "$TMP/UI_VERSION")
-	case "$uv" in [0-9]*.*-r[0-9]*) ;; *) die "странная версия SteerUI: $uv" ;; esac
+	case "$uv" in [0-9]*.*-r[0-9]*) ;; *) die "странная версия SteerKA: $uv" ;; esac
 	if [ "$PM" = apk ]; then uname="luci-app-steer-$uv.apk"; else uname="luci-app-steer_${uv}_all.ipk"; fi
 	have=$(installed_ver luci-app-steer)
 	if [ "$check" = 0 ] && [ "$have" = "$uv" ]; then
-		ok "SteerUI уже стоит $uv — оставляю"
+		ok "SteerKA уже стоит $uv — оставляю"
 	else
 		fetch "$UI_RAW/SHA256SUMS" "$TMP/UI_SUMS"
 		fetch "$UI_RAW/$uname" "$TMP/$uname"
@@ -115,6 +115,6 @@ rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/* 2>/dev/null || true
 
 v=$(steer version 2>/dev/null | head -n1 || true)
 [ -n "$v" ] && ok "$v"
-[ -n "$(installed_ver luci-app-steer)" ] && ok "SteerUI $(installed_ver luci-app-steer)"
+[ -n "$(installed_ver luci-app-steer)" ] && ok "SteerKA $(installed_ver luci-app-steer)"
 ip=$(uci -q get network.lan.ipaddr | cut -d/ -f1)
-printf "\n${G}Готово.${N} Откройте http://%s/ → «Службы» → «SteerUI».\n" "${ip:-192.168.1.1}"
+printf "\n${G}Готово.${N} Откройте http://%s/ → «Службы» → «SteerKA».\n" "${ip:-192.168.1.1}"

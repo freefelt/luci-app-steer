@@ -4,7 +4,7 @@ import { canWrite, load } from '../store'
 import { jobTick, startTask, taskFor, useJobPoll } from './tasks'
 import { Spin } from './kit'
 
-const title = (t: 'core' | 'ui') => t === 'core' ? 'Обновление steer' : 'Обновление SteerUI'
+const title = (t: 'core' | 'ui') => t === 'core' ? 'Обновление steer' : 'Обновление SteerKA'
 
 const HOUR = 3600_000
 /** После обновления панели rpcd перезапускается (reload, сессия сохраняется): ждём, пока он снова ответит, и только тогда перезагружаем страницу. */
@@ -31,7 +31,7 @@ export function Updates() {
   useEffect(() => {
     void refresh()
     const t = window.setInterval(() => void refresh(), HOUR)
-    // Тройной клик по значку SteerUI — проверить обновления сейчас, мимо часового кэша (App.tsx).
+    // Тройной клик по значку SteerKA — проверить обновления сейчас, мимо часового кэша (App.tsx).
     const now = () => { void refresh(true) }
     window.addEventListener('steer:check-updates', now)
     return () => { clearInterval(t); window.removeEventListener('steer:check-updates', now) }
@@ -62,7 +62,7 @@ export function Updates() {
   if (st.core?.available || job?.target === 'core' || error?.target === 'core' || done === 'core')
     items.push({ target: 'core', name: 'steer', from: st.core?.version, to: st.core?.latest })
   if (st.ui?.available || job?.target === 'ui' || error?.target === 'ui' || done === 'ui')
-    items.push({ target: 'ui', name: 'SteerUI', from: short(st.ui?.version), to: short(st.ui?.latest) })
+    items.push({ target: 'ui', name: 'SteerKA', from: short(st.ui?.version), to: short(st.ui?.latest) })
   if (!items.length) return null
   /* Одна карточка на все обновления и одна кнопка: сначала ядро (панель может требовать новее), потом панель. */
   const next = items.find((u) => done !== u.target)

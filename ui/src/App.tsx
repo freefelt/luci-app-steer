@@ -94,7 +94,7 @@ export default function App() {
       {pwa && (
         <header class="sr-appbar">
           <button type="button" class="sr-icon-btn sr-appbar-menu" aria-label="Разделы" aria-expanded={drawer} onClick={() => setDrawer(true)}><Icon name="list" size={20} /></button>
-          <div class="sr-appbar-title"><Logo size={28} />SteerUI</div>
+          <div class="sr-appbar-title"><Logo size={28} />SteerKA</div>
           <Dot tone={coreTone} label={coreText} />
         </header>
       )}
@@ -105,7 +105,7 @@ export default function App() {
             if (e.detail !== 3) return
             window.dispatchEvent(new Event('steer:check-updates'))
           }}><Logo size={34} /></span>
-          <div><div class="sr-brand-name">SteerUI</div><div class="sr-brand-ver">{uiVer ?? pkg.version}{core?.version ? ` · steer ${core.version}` : ''}</div></div>
+          <div><div class="sr-brand-name">SteerKA</div><div class="sr-brand-ver">{uiVer ?? pkg.version}{core?.version ? ` · steer ${core.version}` : ''}</div></div>
         </div>
         <nav class="sr-nav" aria-label="Разделы">
           {SECTIONS.filter((s) => s.id !== 'remote' || !isRemote()).map((s) => (
@@ -229,7 +229,7 @@ function MobileHint() {
   return (
     <div class="sr-callout info sr-mobile-hint">
       <div>
-        <b>SteerUI на телефоне</b>
+        <b>SteerKA на телефоне</b>
         <div>Добавьте панель на экран «Домой»: откроется отдельным приложением с боковым меню. Инструкция — по ссылке <a href="http://steerui.lan/mobile/">steerui.lan/mobile</a>{location.host !== 'steerui.lan' && <> или <a href={here}>{location.host}/mobile</a></>}.</div>
       </div>
       <div class="sr-mobile-hint-actions">

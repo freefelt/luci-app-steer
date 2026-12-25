@@ -43,7 +43,7 @@ export default function Settings({ onRemote, version }: { onRemote?: () => void;
           <History />
           <ZmUndo />
           <ResetClean block />
-          <Block title="SteerUI">
+          <Block title="SteerKA">
             <div class="sr-kv"><span>Версия панели</span><b>{version ?? pkg.version}</b></div>
             <div class="sr-kv"><span>Режим</span><b>{st.state?.mode === 'write' ? 'изменения разрешены' : 'только просмотр'}</b></div>
             <div class="sr-kv"><span>Ревизия настроек</span><b class="sr-mono">{str(st.state?.rev).replace(/^sha256:/, '').slice(0, 12) || '—'}</b></div>
@@ -65,11 +65,11 @@ function UpdatesCard() {
     setBusy(false)
   }
   return (
-    <Block title="Обновления" note="Проверка выпусков нашего форка SteerUI и ядра steer" actions={<Btn sm icon="refresh" disabled={busy} onClick={() => void check()}>{busy ? 'Проверяю…' : 'Проверить обновления'}</Btn>}>
+    <Block title="Обновления" note="Проверка выпусков нашего форка SteerKA и ядра steer" actions={<Btn sm icon="refresh" disabled={busy} onClick={() => void check()}>{busy ? 'Проверяю…' : 'Проверить обновления'}</Btn>}>
       {err && <div class="sr-callout bad" style={{ marginBottom: 8 }}>{err}</div>}
       {!st && !err && <p class="sr-small sr-muted">Нажмите «Проверить обновления», чтобы узнать доступные версии.</p>}
       {st && <>
-        <div class="sr-kv"><span>SteerUI</span><b>{st.ui?.version ?? '—'}{st.ui?.available ? ` → ${st.ui.latest}` : ''}</b></div>
+        <div class="sr-kv"><span>SteerKA</span><b>{st.ui?.version ?? '—'}{st.ui?.available ? ` → ${st.ui.latest}` : ''}</b></div>
         <div class="sr-kv"><span>Ядро steer</span><b>{st.core?.version ?? '—'}{st.core?.available ? ` → ${st.core.latest}` : ''}</b></div>
         {!st.ui?.available && !st.core?.available && <p class="sr-small sr-sec">Обновлений нет.</p>}
         {(st.ui?.available || st.core?.available) && <p class="sr-small sr-sec">Обновление можно запустить из нижней плашки меню.</p>}

@@ -1,6 +1,8 @@
-# SteerUI — форк
+# SteerKA — форк
 
-Это форк [splify2/luci-app-steer](https://github.com/splify2/luci-app-steer). Оригинал — [splify2/luci-app-steer](https://github.com/splify2/luci-app-steer), ядро — [splify2/steer](https://github.com/splify2/steer).
+SteerKA — отдельный проект панели управления Steer (КА — командный ассистент). Основан на [splify2/luci-app-steer](https://github.com/splify2/luci-app-steer); ядро — [splify2/steer](https://github.com/splify2/steer).
+
+Версия панели — 1.0.0. Ядро Steer остаётся отдельным форком и не переименовывается.
 
 ## Чем отличается
 
@@ -19,7 +21,7 @@
 ## Установка
 
 ```sh
-sh -c "$(wget -qO- https://raw.githubusercontent.com/freefelt/luci-app-steer/main/steerui.sh)"
+sh -c "$(wget -qO- https://raw.githubusercontent.com/freefelt/luci-app-steer/main/steerka.sh)"
 ```
 
 Скрипт скачивает последние пакеты из `dist/` форков [freefelt/steer](https://github.com/freefelt/steer) и [freefelt/luci-app-steer](https://github.com/freefelt/luci-app-steer), сверяет SHA-256 и ставит их через `apk`/`opkg`. Флаги: `--core-only`, `--ui-only`, `--yes`, `--check`.

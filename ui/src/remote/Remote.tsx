@@ -9,7 +9,7 @@ import { generateKey } from './noise'
 import { devices, keyMode } from './store'
 import { errText } from '../rpc'
 
-/* SteerUI снаружи — PWA на имени входа нод (remote.steerui.click).
+/* SteerKA снаружи — PWA на имени входа нод (remote.steerui.click).
  *
  * 1. Ссылка из QR в панели роутера: https://<вход>/<токен>#<секрет>. В браузере страница ведёт
  *    по шагам установки на экран «Домой»: у установленного приложения своё хранилище (iOS).
@@ -207,7 +207,7 @@ function Shell({ sub, children }: { sub: string; children: preact.ComponentChild
     <main class="sr-m-page sr-m-center">
       <section class="sr-m-card sr-m-login">
         <Logo size={56} />
-        <h1 class="sr-m-title">SteerUI</h1>
+        <h1 class="sr-m-title">SteerKA</h1>
         <p class="sr-m-sub">{sub}</p>
         {children}
       </section>
@@ -220,9 +220,9 @@ function Install({ code, proceed }: { code: Pairing; proceed: () => void }) {
   const [can, setCan] = useState(!!installPrompt)
   useEffect(() => { const f = () => setCan(true); window.addEventListener('beforeinstallprompt', f); return () => window.removeEventListener('beforeinstallprompt', f) }, [])
   const steps = ios()
-    ? ['Нажмите «Поделиться» внизу Safari.', 'Выберите «На экран „Домой“» и нажмите «Добавить».', 'Откройте SteerUI с экрана «Домой».']
+    ? ['Нажмите «Поделиться» внизу Safari.', 'Выберите «На экран „Домой“» и нажмите «Добавить».', 'Откройте SteerKA с экрана «Домой».']
     : android()
-      ? ['Откройте меню браузера (⋮).', 'Выберите «Установить приложение» или «Добавить на главный экран».', 'Откройте SteerUI с главного экрана.']
+      ? ['Откройте меню браузера (⋮).', 'Выберите «Установить приложение» или «Добавить на главный экран».', 'Откройте SteerKA с главного экрана.']
       : ['Установите страницу как приложение (значок в адресной строке) или откройте ссылку на телефоне.', 'Откройте установленное приложение.']
   return (
     <Shell sub="Удалённый доступ к роутеру. Сначала установите приложение">

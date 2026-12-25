@@ -388,7 +388,7 @@ boom=false;
 nft_fail=true;
 assert(!start({mode:'v'}) && m.zapret2_status().progress.code=='isolate' && clean());
 nft_fail=false;
-// Процесс SteerUI убит посреди теста: таблица и nfqws2 остались — их убирает статус и следующий запуск.
+// Процесс SteerKA убит посреди теста: таблица и nfqws2 остались — их убирает статус и следующий запуск.
 table={q:3270}; nfq={names:['v1'],q:3270}; put(f+'/run/test/active','1'); kills=[];
 m.zapret2_status(); assert(clean() && index(kills,'TERM')>=0);
 table={q:3270}; put(f+'/run/test/nfqws2.pid','4242');

@@ -12,7 +12,7 @@ test('Карточка обновлений: видны только досту�
   vi.spyOn(rpc, 'pluginJob').mockResolvedValueOnce({ state: 'running', message: 'Обновляю плагины ядра…' }).mockResolvedValue({ state: 'done' })
   render(<Updates />)
   await screen.findByText('steer 2.4.2'); await screen.findByText('сейчас 2.4.1')
-  expect(screen.queryByText(/SteerUI/)).toBeNull()
+  expect(screen.queryByText(/SteerKA/)).toBeNull()
   status.mockResolvedValue({ core: { installed: true, version: '2.4.2', latest: '2.4.2', available: false }, ui: { available: false }, job: null })
   fireEvent.click(screen.getByRole('button', { name: 'Обновить' }))
   await waitFor(() => expect(run).toHaveBeenCalledWith('core'))

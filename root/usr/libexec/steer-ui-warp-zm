@@ -1,13 +1,13 @@
 #!/bin/sh
-# SteerUI: WARP как в Zapret Manager (LuCI) — туннели AmneziaWG через netifd.
+# SteerKA: WARP как в Zapret Manager (LuCI) — туннели AmneziaWG через netifd.
 #
 # Логика перенесена из ZapretManager_LuCI.sh (модуль Steer: _st_warp_up, _st_warp_scan, _st_warp_scan1,
 # _st_warp_link, _st_warp_probe, _awg_cf_register, _awg_keys_main и соседние):
 #   Zapret Manager, Copyright 2026 StressOzz, https://github.com/StressOzz/Zapret-Manager
 #   Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
-# Изменения SteerUI: свои имена интерфейсов (suwarpN) и каталог (/etc/steer-ui/warp-zm), разведка
+# Изменения SteerKA: свои имена интерфейсов (suwarpN) и каталог (/etc/steer-ui/warp-zm), разведка
 # точек последовательно (без временных интерфейсов), отчёт JSON для панели, зона firewall — общая
-# зона SteerUI для выходов kind: interface.
+# зона SteerKA для выходов kind: interface.
 #
 #   steer-ui-warp-zm up N [repick]   поднять N туннелей (1–3), подобрать точки входа
 #   steer-ui-warp-zm fix N [keys] [--autofix]  починить один туннель с откатом при неудаче
@@ -289,8 +289,8 @@ wconf() { echo "$DIR/warp$1.conf"; }
 field() { sed -n "s/^[[:space:]]*$2[[:space:]]*=[[:space:]]*//p" "$1" 2>/dev/null | head -n1; }
 
 need_tools() {
-	command -v awg >/dev/null 2>&1 || finish_fail no_awg "Нет утилиты awg: установите AmneziaWG (раздел «AmneziaWG» в SteerUI)."
-	[ -f /lib/netifd/proto/amneziawg.sh ] || finish_fail no_awg_proto "Нет протокола amneziawg для netifd (пакет amneziawg-tools). Установите AmneziaWG в SteerUI."
+	command -v awg >/dev/null 2>&1 || finish_fail no_awg "Нет утилиты awg: установите AmneziaWG (раздел «AmneziaWG» в SteerKA)."
+	[ -f /lib/netifd/proto/amneziawg.sh ] || finish_fail no_awg_proto "Нет протокола amneziawg для netifd (пакет amneziawg-tools). Установите AmneziaWG в SteerKA."
 	[ -d /sys/module/amneziawg ] || modprobe amneziawg >/dev/null 2>&1 || :
 	command -v curl >/dev/null 2>&1 || finish_fail no_curl "Нет curl: он нужен, чтобы проверять туннели. Поставьте пакет curl."
 	command -v jsonfilter >/dev/null 2>&1 || finish_fail no_jsonfilter "Нет jsonfilter."
@@ -301,7 +301,7 @@ wk_say() { say "$*"; }
 WK_TMP=$RUN
 WK_LIB="${STEER_UI_SHARE:-/usr/share/steer-ui}/warp-keys.sh"
 # «.» без файла в dash завершает скрипт сразу, поэтому файл проверяется заранее.
-[ -r "$WK_LIB" ] || finish_fail no_lib "Нет /usr/share/steer-ui/warp-keys.sh: переустановите SteerUI."
+[ -r "$WK_LIB" ] || finish_fail no_lib "Нет /usr/share/steer-ui/warp-keys.sh: переустановите SteerKA."
 . "$WK_LIB"
 key_taken() { # тот же ключ уже у другого туннеля
 	local f
@@ -419,7 +419,7 @@ iface_write() {
 		fi
 	fi
 	uci set "network.${i}_peer=amneziawg_$i"
-	uci set "network.${i}_peer.description=WARP $n (SteerUI)"
+	uci set "network.${i}_peer.description=WARP $n (SteerKA)"
 	uci set "network.${i}_peer.public_key=$peer"
 	uci add_list "network.${i}_peer.allowed_ips=0.0.0.0/0"
 	if [ "$CFG_IPV6" = 1 ] && [ -n "$addr6" ]; then uci add_list "network.${i}_peer.allowed_ips=::/0"; fi

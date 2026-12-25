@@ -93,7 +93,7 @@ function ops(p,z) {
         nft_drop:o.nft_drop ?? (()=>nft(['delete','table','inet',TABLE]).code===0),
         nft_has:o.nft_has ?? (()=>nft(['list','table','inet',TABLE]).code===0),
         // Тестовый nfqws2 работает под своим именем: pgrep nfqws2 службы zapret2 и Zapret Manager его не видят,
-        // а их killall его не трогает. timeout гасит его сам, даже если фоновый процесс SteerUI убит.
+        // а их killall его не трогает. timeout гасит его сам, даже если фоновый процесс SteerKA убит.
         nfq_start:o.nfq_start ?? (args=>system(['/bin/sh','-c','d=$1; secs=$2; bin=$3; shift 3; ln -sf "$bin" "$d/'+DAEMON+'" || exit 1; '+
             '( exec /usr/bin/timeout -k 3 "$secs" "$d/'+DAEMON+'" "$@" ) </dev/null >"$d/nfqws2.log" 2>&1 & echo $! >"$d/nfqws2.pid"',
             'steer-ui-zapret2',dir,'900',z.nfqws,...args])===0),

@@ -1,4 +1,4 @@
-// SteerUI PWA: держит оболочку страницы, чтобы приложение открывалось и при медленном роутере.
+// SteerKA PWA: держит оболочку страницы, чтобы приложение открывалось и при медленном роутере.
 // Сначала сеть, кэш — только запасной вариант. Запросы к роутеру (/ubus) не трогает.
 const CACHE = 'steer-ui-mobile-@STEER_ASSET_VERSION@';
 const SHELL = ['/mobile/', '/mobile/manifest.webmanifest', '/mobile/icon-192.png',

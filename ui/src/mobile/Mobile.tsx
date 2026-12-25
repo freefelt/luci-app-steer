@@ -83,7 +83,7 @@ function Login({ note, done }: { note?: string; done: () => void }) {
     <main class="sr-m-page sr-m-center">
       <form class="sr-m-card sr-m-login" onSubmit={submit}>
         <Logo size={56} />
-        <h1 class="sr-m-title">SteerUI</h1>
+        <h1 class="sr-m-title">SteerKA</h1>
         <p class="sr-m-sub">{note ?? 'Вход в роутер: те же имя и пароль, что в LuCI.'}</p>
         <label class="sr-field"><span>Имя</span><input autocomplete="username" autocapitalize="off" value={user} onInput={(e) => setUser(e.currentTarget.value)} /></label>
         <label class="sr-field"><span>Пароль</span><input type="password" autocomplete="current-password" value={pass} onInput={(e) => setPass(e.currentTarget.value)} /></label>
@@ -111,14 +111,14 @@ function Guide({ open }: { open: () => void }) {
       <Steps key="ios" title="iPhone и iPad, Safari" items={[
         <>Нажмите «Поделиться» <span class="sr-m-key" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" /></svg></span> внизу экрана.</>,
         <>Выберите «На экран „Домой“».</>,
-        <>Нажмите «Добавить», затем откройте SteerUI с экрана «Домой».</>,
+        <>Нажмите «Добавить», затем откройте SteerKA с экрана «Домой».</>,
       ]} />
     ),
     android: (
       <Steps key="android" title="Android, Chrome" items={[
         <>Откройте меню <span class="sr-m-key" aria-hidden="true">⋮</span> справа вверху.</>,
         <>Выберите «Установить приложение» или «Добавить на главный экран».</>,
-        <>Подтвердите и откройте SteerUI с главного экрана.</>,
+        <>Подтвердите и откройте SteerKA с главного экрана.</>,
       ]} note={secure ? undefined : 'Без HTTPS Chrome может добавить только ярлык: тогда панель откроется во вкладке, но всё будет работать.'} />
     ),
   }
@@ -127,11 +127,11 @@ function Guide({ open }: { open: () => void }) {
       <header class="sr-m-head">
         <Logo size={56} />
         <div>
-          <h1 class="sr-m-title">SteerUI на телефоне</h1>
+          <h1 class="sr-m-title">SteerKA на телефоне</h1>
           <p class="sr-m-sub">Добавьте панель на экран «Домой». С этой же ссылки она откроется отдельным приложением: боковое меню, крупные кнопки, без LuCI вокруг.</p>
         </div>
       </header>
-      {canInstall && <button type="button" class="sr-btn primary sr-m-wide" onClick={() => void install()}><Icon name="plus" size={16} />Установить SteerUI</button>}
+      {canInstall && <button type="button" class="sr-btn primary sr-m-wide" onClick={() => void install()}><Icon name="plus" size={16} />Установить SteerKA</button>}
       {!phone && <p class="sr-callout info">Откройте <b>{location.host}/mobile</b> на телефоне, который подключён к этому роутеру.</p>}
       {steps[first]}
       {steps[first === 'ios' ? 'android' : 'ios']}

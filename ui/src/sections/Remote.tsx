@@ -239,7 +239,7 @@ function PairBox({ p, pend, onDone }: { p: RemotePairStart; pend?: RemoteStatus[
           dangerouslySetInnerHTML={{ __html: qrSvg(p.url) }} />
         <ol class="sr-small" style={{ flex: 1, minWidth: 220, margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
           <li>Наведите камеру телефона на QR и откройте ссылку.</li>
-          <li>Установите SteerUI на экран «Домой» — страница подскажет как.</li>
+          <li>Установите SteerKA на экран «Домой» — страница подскажет как.</li>
           <li>Откройте установленное приложение и отсканируйте этот же QR ещё раз.</li>
           <li>Здесь появится заявка — сверьте код и разрешите доступ.</li>
         </ol>

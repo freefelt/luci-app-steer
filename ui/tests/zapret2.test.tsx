@@ -39,7 +39,7 @@ test('Сборка с NFQWS2_OPT не подходит для подбора', a
 })
 
 const block = (title: string) => screen.getByRole('heading', { name: title }).closest('section') as HTMLElement
-/** Выбрать пункт в списке SteerUI (кнопка + listbox). */
+/** Выбрать пункт в списке SteerKA (кнопка + listbox). */
 async function choose(scope: HTMLElement, current: string, option: string) {
   const btn = await waitFor(() => { const b = within(scope).getAllByRole('button').find((x) => x.getAttribute('aria-haspopup') === 'listbox' && x.textContent === current); expect(b).toBeTruthy(); return b! })
   await waitFor(() => expect(btn.hasAttribute('disabled')).toBe(false))

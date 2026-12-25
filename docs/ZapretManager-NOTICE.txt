@@ -1,4 +1,4 @@
-Вкладка Zapret2 в SteerUI: заимствования из Zapret Manager
+Вкладка Zapret2 в SteerKA: заимствования из Zapret Manager
 
 Zapret Manager
 Copyright 2026 StressOzz
@@ -6,7 +6,7 @@ https://github.com/StressOzz/Zapret-Manager
 Licensed under the Apache License, Version 2.0
 https://www.apache.org/licenses/LICENSE-2.0
 
-SteerUI распространяется на условиях GPL-3.0-only; код под Apache-2.0 совместим с ней
+SteerKA распространяется на условиях GPL-3.0-only; код под Apache-2.0 совместим с ней
 и включён с этим уведомлением.
 
 Перенесено с изменениями (переложено с zapret на секции strategy zapret2,

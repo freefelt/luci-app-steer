@@ -1,4 +1,4 @@
-SteerUI снаружи (оболочка /r/ на нодах xsteer).
+SteerKA снаружи (оболочка /r/ на нодах xsteer).
 
 jsqr.js — jsQR 1.4.0 (https://github.com/cozmo/jsQR), Apache License 2.0,
 текст лицензии — jsqr-LICENSE.txt. Используется без изменений как запасной

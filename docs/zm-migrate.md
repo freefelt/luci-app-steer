@@ -1,4 +1,4 @@
-# Мастер переноса ZapretManager → SteerUI
+# Мастер переноса ZapretManager → SteerKA
 
 RPC-объект `steer-ui`. При `state.mode === "migrate_zm"` показывать мастер вместо редактора (`state.spec === null`, `rev === null`). Чужой JSON остаётся `no_source`. `migrate_zm` не даёт прав обычным RPC записи и не отменяет проверок несовместимости, владельца каталога и незавершённой записи.
 

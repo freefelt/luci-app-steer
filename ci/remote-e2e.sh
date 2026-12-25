@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Сквозной тест удалённого доступа на одной машине, без сети наружу:
 #   нода (Go, xsteer: хаб + пересылка WebSocket) ↔ steer xsteer-remote (C, нативно)
-#   ↔ помощник SteerUI (ucode, подставной ubus с ACL пакета) и устройство (Node + WebCrypto, код PWA).
+#   ↔ помощник SteerKA (ucode, подставной ubus с ACL пакета) и устройство (Node + WebCrypto, код PWA).
 # Нужно: XSTEER_SRC — исходники xsteer (Go), XSREMOTE — бинарник tests/xsremote.sh из steer,
 # UCODE (и при необходимости LD_LIBRARY_PATH) — ucode с модулями fs.
 set -euo pipefail

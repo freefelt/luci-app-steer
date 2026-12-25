@@ -275,11 +275,11 @@ function XsSubBlock({ name, o }: { name: string; o: Obj }) {
     })
     await apply()
   }
-  /* Правило «сервисы подписки → это подключение» из каталога SteerUI. */
+  /* Правило «сервисы подписки → это подключение» из каталога SteerKA. */
   const svcRule = () => {
     if (!sub?.services?.length) return
     const ok = allowedSvc(sub.services, st.catalog), pick = catalogServices(st.catalog).filter(ok)
-    if (!pick.length) { setError(st.catalog ? 'Этих сервисов нет в каталоге списков SteerUI. Обновите списки.' : 'Каталог списков ещё не загружен.'); return }
+    if (!pick.length) { setError(st.catalog ? 'Этих сервисов нет в каталоге списков SteerKA. Обновите списки.' : 'Каталог списков ещё не загружен.'); return }
     edit(d => {
       d.lists ??= {}
       const to: string[] = []

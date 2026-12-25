@@ -12,7 +12,7 @@ if (!telegram_enabled(p) || telegram_events(p).update===false) exit(0);
 const u=update_status(p,{});
 const parts=[];
 if (u?.core?.available) push(parts,'ядро '+(u.core.latest ?? ''));
-if (u?.ui?.available) push(parts,'SteerUI '+(u.ui.latest ?? ''));
+if (u?.ui?.available) push(parts,'SteerKA '+(u.ui.latest ?? ''));
 if (!length(parts)) exit(0);
 const key=join(',',parts);
 const base=p.uiState ?? '/etc/steer-ui';

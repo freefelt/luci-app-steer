@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Оболочка «SteerUI снаружи» для ноды xsteer (XNODE_REMOTE_WEB): та же сборка панели, что в пакете,
+# Оболочка «SteerKA снаружи» для ноды xsteer (XNODE_REMOTE_WEB): та же сборка панели, что в пакете,
 # и страница /r/ без встроенных скриптов (CSP ноды). На роутер не ставится.
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)

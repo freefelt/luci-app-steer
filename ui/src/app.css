@@ -931,7 +931,7 @@ button.sr-svc:disabled { cursor: not-allowed; }
 .sr .sr-pwa .sr-seg { flex-wrap: wrap; }
 .sr .sr-pwa .sr-seg button { flex: 1 1 auto; white-space: nowrap; padding: 0 10px; font-size: 14px; }
 
-/* PWA: обновления steer и SteerUI — карточкой наверху страницы, а не в глубине бокового меню */
+/* PWA: обновления steer и SteerKA — карточкой наверху страницы, а не в глубине бокового меню */
 .sr .sr-pwa .sr-pwa-updates:not(:empty) { padding: 16px var(--sr-m-pad) 0; }
 .sr .sr-pwa .sr-pwa-updates .sr-update { margin: 0; padding: 12px 12px 12px 16px; border: 0; border-radius: 12px; background: var(--an-surface-card); }
 .sr .sr-pwa .sr-pwa-updates .sr-update-row b { font-size: 15px; font-weight: 500; }

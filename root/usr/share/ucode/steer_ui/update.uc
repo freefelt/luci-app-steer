@@ -118,7 +118,7 @@ export function update_worker(p,target,dir) {
     const was=core && p.engine('running')===0;
     const failed=install_package(p,mgr,apk,file,label,step); if (failed) return failed;
     // The supervisor publishes the receipt before scheduling rpcd restart.
-    if (!core) return {ok:true,message:'Панель SteerUI обновлена. Служба rpcd будет перезапущена.'};
+    if (!core) return {ok:true,message:'Панель SteerKA обновлена. Служба rpcd будет перезапущена.'};
     step('plugins','Обновление плагинов ядра steer…');
     const plugins=p.command([p.cli,'plugin','update','--json'],90), info=decode(plugins.text);
     const hint=migration_hint(info);

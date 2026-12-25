@@ -1,6 +1,6 @@
 {
-  "name": "SteerUI",
-  "short_name": "SteerUI",
+  "name": "SteerKA",
+  "short_name": "SteerKA",
   "description": "Панель Steer на роутере: правила, VPN, DNS и устройства",
   "lang": "ru",
   "id": "/mobile/",
