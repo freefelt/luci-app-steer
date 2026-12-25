@@ -11,7 +11,7 @@ var methodArgs = {
 	takeover_scan: [], takeover_apply: ['confirm'], takeover_reset: ['confirm'],
 	zm_migrate_scan: [], zm_migrate_preview: [], zm_migrate_apply: ['plan', 'confirm'], zm_migrate_undo: ['backup', 'confirm'],
 
-	core_status: [], core_install: [], update_status: ['force'], update_run: ['target'], awg_status: [], awg_install: [], state: [], live: [], diag: [], nodes: ['out'], node_ping: ['out'], explain: ['target'], dns_log: [], catalog: [],
+	core_status: [], core_install: [], update_status: ['force'], update_run: ['target'], awg_status: [], awg_install: [], state: [], live: [], diag: [], conns: [], journal: ['limit'], nodes: ['out'], node_ping: ['out'], explain: ['target'], dns_log: [], catalog: [],
 	node_settings: ['out'], plugin_status: [], plugin_update: ['id'], plugin_migrate: [], plugin_install: ['id'], plugin_remove: ['id'], plugin_job: ['job'], apply: ['rev', 'patch', 'files'],
 	zapret2_status: [], zapret2_results: ['key'], zapret2_test: ['mode', 'extra', 'domains', 'custom'], zapret2_stop: [], zapret2_apply: ['key', 'name', 'group'],
 	zapret2_auto: ['time', 'mode', 'youtube', 'nochange', 'run'], zapret2_install: ['update'], zapret2_clear: ['key'], zapret2_game: ['variant', 'fake', 'xtreme'], zapret2_discord: ['on'],
@@ -49,86 +49,19 @@ function loadBundle() {
 	return bundle;
 }
 
-// Splash: a small loading window drawn by this view file before the bundle arrives,
-// so the page never sits on LuCI's grey spinner. Its stage line and bar follow the
-// real steps (interface, then steer state); the app fades it out after the first state.
-var splashCss = '.sr-splash{position:relative;display:grid;place-items:center;min-height:60vh;z-index:2;' +
-	'font:400 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#71717a}' +
-	'.sr-splash .win{width:min(300px,calc(100vw - 32px));box-sizing:border-box;padding:28px 24px 0;border-radius:16px;text-align:center;' +
-	'background:#fff;border:1px solid rgba(23,23,23,.08);box-shadow:0 12px 32px -12px rgba(0,0,0,.22)}' +
-	'.sr-splash svg{display:block;width:64px;height:64px;margin:0 auto 16px}' +
-	'.sr-splash rect{fill:#f4f4f5;stroke:rgba(23,23,23,.1)}' +
-	'.sr-splash path{stroke:#5e72e4}' +
-	'.sr-splash .name{font-size:17px;font-weight:500;color:#18181b}' +
-	'.sr-splash .st{margin-top:4px;min-height:19px}' +
-	'.sr-splash .bar{height:4px;margin:16px 0 20px;border-radius:2px;background:rgba(113,113,122,.16);overflow:hidden}' +
-	'.sr-splash .bar i{display:block;height:100%;width:8%;border-radius:2px;background:#5e72e4;transition:width .16s ease-out}' +
-	'.sr-splash .tip{margin:0 -24px;padding:12px 24px 16px;border-top:1px solid rgba(23,23,23,.07);font-size:12px;text-align:left}' +
-	'.sr-splash .tip b{display:block;font-weight:500;color:#52525b;margin-bottom:2px}' +
-	'.sr-splash.dark{color:#a1a1aa}.sr-splash.dark .win{background:#1c1c1e;border-color:rgba(237,237,237,.08);box-shadow:0 12px 32px -12px rgba(0,0,0,.6)}' +
-	'.sr-splash.dark rect{fill:#2a2a2d;stroke:rgba(237,237,237,.08)}.sr-splash.dark .name{color:#f4f4f5}.sr-splash.dark .tip{border-color:rgba(237,237,237,.07)}' +
-	'.sr-splash.dark .tip b{color:#d4d4d8}.sr-splash.dark .bar{background:rgba(161,161,170,.16)}' +
-	'@media (prefers-reduced-motion:reduce){.sr-splash .bar i{transition:none}}';
-
-var splashTips = [
-	'Подписку Steer вставляют в «Правила и VPN» → «Добавить подключение».',
-	'Правки копятся в плашке внизу и применяются одной кнопкой.',
-	'Тройной клик по значку SteerUI проверяет обновления.'
-];
-
-function darkPage() {
-	var m = (getComputedStyle(document.body).backgroundColor || '').match(/\d+(\.\d+)?/g);
-	if (m && m.length >= 3 && !(m.length >= 4 && +m[3] === 0)) return (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 < 128;
-	return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-}
-
-// Stage of the loading window: text and bar share. The app calls the same thing
-// through the node's srStage property once it starts reading steer state.
-function splashStage(cover, text, part) {
-	var st = cover.querySelector('.st'), bar = cover.querySelector('.bar i');
-	if (st) st.textContent = text;
-	if (bar) bar.style.width = Math.round(part * 100) + '%';
-}
-
-function splash() {
-	if (!document.getElementById('sr-splash-css')) document.head.appendChild(E('style', { id: 'sr-splash-css' }, splashCss));
-	var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-	svg.setAttribute('viewBox', '0 0 160 160'); svg.setAttribute('aria-hidden', 'true');
-	var rect = document.createElementNS(ns, 'rect');
-	[['x', 4], ['y', 4], ['width', 152], ['height', 152], ['rx', 36], ['stroke-width', 2]].forEach(function(a) { rect.setAttribute(a[0], a[1]); });
-	var path = document.createElementNS(ns, 'path');
-	[['d', 'M112 34 H78 a22 22 0 0 0 0 44 h4 a22 22 0 0 1 0 44 H44'], ['pathLength', 1], ['fill', 'none'], ['stroke-width', 16], ['stroke-linecap', 'round']]
-		.forEach(function(a) { path.setAttribute(a[0], a[1]); });
-	svg.appendChild(rect); svg.appendChild(path);
-	var tip = splashTips[Math.floor(Math.random() * splashTips.length)];
-	var cover = E('div', { 'class': 'sr-splash' + (darkPage() ? ' dark' : ''), role: 'status', 'aria-live': 'polite' },
-		E('div', { 'class': 'win' }, [
-			svg,
-			E('div', { 'class': 'name' }, 'SteerUI'),
-			E('div', { 'class': 'st' }, 'Загружаю интерфейс…'),
-			E('div', { 'class': 'bar' }, E('i')),
-			E('div', { 'class': 'tip' }, [E('b', {}, 'Подсказка'), tip])
-		]));
-	cover.srStage = function(text, part) { splashStage(cover, text, part); };
-	splashStage(cover, 'Загружаю интерфейс…', 0.3);
-	return cover;
-}
-
 return view.extend({
 	handleSave: null,
 	handleSaveApply: null,
 	handleReset: null,
-	// Do not make LuCI wait for the bundle: render the splash at once and mount later.
+	// Do not make LuCI wait for the bundle: render the node at once and mount when assets are ready.
 	load: function() { return { bundle: loadBundle() }; },
 	render: function(data) {
-		var node = E('div', { style: 'position:relative' }), cover = splash(), mount = null;
-		node.appendChild(cover);
+		var node = E('div', { style: 'position:relative' }), mount = null;
 		data.bundle.then(function(m) {
 			mount = m;
-			cover.srStage('Читаю настройки steer…', 0.7);
 			if (node.isConnected && !dispose) dispose = mount(node, bridge);
 		}, function() {
-			cover.replaceWith(E('p', { 'class': 'alert-message error' }, _('Unable to load Steer UI assets.')));
+			node.replaceChildren(E('p', { 'class': 'alert-message error' }, _('Unable to load Steer UI assets.')));
 		});
 		var bridge = {};
 		Object.keys(methodArgs).forEach(function(method) {

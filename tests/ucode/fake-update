@@ -20,11 +20,11 @@ fetch)
     # ui-via-mirror: прямой GitHub не отдаёт пакет панели, зеркало mirror.test отдаёт.
     case "$url" in https://mirror.test/*) test -f "$FIX/ui-via-mirror"; url=${url#https://mirror.test/};; esac
     case "$url" in
-        https://raw.githubusercontent.com/splify2/releases/steerui-dist/*) target=ui
+        https://raw.githubusercontent.com/freefelt/luci-app-steer/main/dist/*) target=ui
             case "$3" in https://raw.githubusercontent.com/*/luci-app-steer*) test ! -f "$FIX/ui-via-mirror";; esac;;
-        https://raw.githubusercontent.com/splify2/steer/dist/*)
+        https://raw.githubusercontent.com/freefelt/steer/main/dist/*)
             test ! -f "$FIX/mirror"; target=core;;
-        https://gitlab.com/xyzmean/steer/-/raw/dist/*) target=core;;
+        https://github.com/freefelt/steer/raw/main/dist/*) target=core;;
         *) exit 91;;
     esac
     test ! -f "$FIX/offline"

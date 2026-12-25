@@ -102,6 +102,11 @@ export interface ListView {
   found: number; truncated: boolean; domains: string[]; prefixes: string[]
 }
 export interface DnsUp { name: string; url?: string; proto?: string; via?: string | null; state?: string; ok?: number; fail?: number; last_ms?: number }
+export interface DnsName { name: string; channel?: string | null; out?: string | null; count?: number; last?: number; ago?: number; rule?: string }
+export interface DnsLogReply { upstreams?: DnsUp[]; names?: DnsName[]; running?: boolean; size?: number }
+export interface ConnRow { family?: string; proto?: string; src?: string; sport?: number; dst?: string; dport?: number; mark?: string; out?: string | null; state?: string; packets?: number; bytes?: number; reply_packets?: number; reply_bytes?: number }
+export interface ConnsReply { conns?: ConnRow[]; shown?: number; total?: number; truncated?: boolean }
+export interface JournalReply { lines?: string }
 export type PatchOp = { op: 'set'; path: (string | number)[]; value: Json } | { op: 'del'; path: (string | number)[] }
   | { op: 'insert'; path: (string | number)[]; value: Json } | { op: 'move'; path: (string | number)[]; to: number }
 export type FileOp = { path: string; rev: string; awg: AwgSections } | { path: string; text: string } | { path: string; url: string } | { path: string; rev: string; patch: PatchOp[] }
@@ -157,7 +162,9 @@ export const rpc = {
   explain: (target: string) => call<{ text: string; rule?: string; output?: string; dns?: string }>('explain', { target }),
   nodePing: (out?: string) => call<NodePingReply>('node_ping', out ? { out } : {}),
   dnsMap: (filters: DnsFilters) => call<DnsMap>('dns_map', { ...filters }),
-  dnsLog: () => call<{ upstreams?: DnsUp[]; names?: { name: string; dns?: string; rule?: string; at?: number }[] }>('dns_log'),
+  dnsLog: () => call<DnsLogReply>('dns_log'),
+  conns: () => call<ConnsReply>('conns'),
+  journal: (limit?: number) => call<JournalReply>('journal', limit ? { limit } : {}),
   catalog: () => call<Catalog>('catalog'),
   coreStatus: () => call<CoreStatus>('core_status'),
   coreInstall: () => call<{ job: string }>('core_install'),

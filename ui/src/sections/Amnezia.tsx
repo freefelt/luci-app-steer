@@ -60,7 +60,7 @@ export function AmneziaImport({ name, onCreated }: { name: string; onCreated?: (
         const all = d.outputs ??= {}
         outputs.forEach((o, i) => {
           all[names[i]] = o.kind === 'awg'
-            ? { ...(replace ? all[name] : { userspace: 'auto' }), kind: 'awg', conf: o.conf }
+            ? { ...(replace ? all[name] : {}), kind: 'awg', conf: o.conf }
             : { kind: 'tunnel', protocol: o.protocol, subscription: o.subscription }
         })
       })

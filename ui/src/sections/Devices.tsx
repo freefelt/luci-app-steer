@@ -5,8 +5,9 @@ import { canWrite, edit, useStore } from '../store'
 import { Block, Btn, Empty, Field, Group, IconBtn, Modal, Page, Row, Seg, Switch, askConfirm } from '../ui/kit'
 import { Select } from '../ui/Select'
 
-/* «Устройства»: откуда ядро забирает трафик клиентов (`lan`) и именованные группы клиентов (`clients`).
-   Группа — по MAC или по адресам: ядро не принимает оба ключа в одной группе. */
+/* «Клиенты»: именованные устройства и их адреса. Один клиент — это устройство (PS5, камера),
+   у которого может быть несколько MAC/IP: провод, Wi-Fi, несколько интерфейсов. Исходные интерфейсы
+   перенесены в настройки, как в Andromeda, и здесь больше не показываются. */
 
 const MAC = /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i
 const V4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/
@@ -26,21 +27,17 @@ const usedBy = (d: Spec | null, id: string) => (d?.rules ?? []).filter((r) => ar
 
 export default function Devices() {
   return (
-    <Page title="Устройства" sub="Чей трафик забирает steer и как называются группы устройств для правил">
-      <div class="sr-stack">
-        <Lan />
-        <Clients />
-      </div>
+    <Page title="Клиенты" sub="Устройства для правил; один клиент может иметь несколько MAC, адресов и интерфейсов">
+      <Clients />
     </Page>
   )
 }
 
-function Lan() {
+export function Lan() {
   const st = useStore(), w = canWrite()
   const lan = st.draft?.lan ?? {}
   const devices = arr(lan.devices).length ? arr(lan.devices) : ['br-lan']
-  const addrs = arr(lan.addr)
-  const [text, setText] = useState<string | null>(null)
+  const oldAddr = arr(lan.addr)
   const outs = st.draft?.outputs ?? {}
   const wan = new Set([...Object.keys(outs), ...Object.values(outs).map((o) => str(o.device)).filter(Boolean)])
   /* Сети клиентов — мосты, порты, VLAN, Wi-Fi; туннели и WAN сюда не годятся (ядро отвергнет петлю). */
@@ -52,18 +49,12 @@ function Lan() {
   const setDevices = (v: string[]) => edit((d) => {
     d.lan ??= {}
     if (v.length === 1 && v[0] === 'br-lan') delete d.lan.devices; else d.lan.devices = v
-    if (v.length > 1) delete d.lan.addr
+    delete d.lan.addr
     if (!Object.keys(d.lan).length) delete d.lan
   })
-  const bad = text !== null ? split(text).filter((a) => !addrOk(a)) : []
-  const saveAddr = () => {
-    if (text === null || bad.length) return
-    const v = split(text)
-    edit((d) => { d.lan ??= {}; if (v.length) d.lan.addr = v; else delete d.lan.addr; if (!Object.keys(d.lan).length) delete d.lan })
-    setText(null)
-  }
+  const clearOldAddr = () => edit((d) => { delete d.lan?.addr })
   return (
-    <Block title="Откуда забирать трафик" note="Правила «все устройства» действуют на устройства из этих сетей">
+    <Block title="Кого маршрутизируем" note="Правила «все устройства» действуют на устройства из этих сетей. Как в Andromeda: только интерфейсы, без фильтра по адресам.">
       <div class="sr-form">
         <div>
           {all.map((n) => {
@@ -75,15 +66,10 @@ function Lan() {
             </Row>
           })}
         </div>
-        {devices.length === 1
-          ? <Field label="Только эти адреса" hint="Пусто — вся сеть. Адреса, подсети или диапазоны IPv4 и IPv6 через пробел или запятую: 192.168.1.0/25, 192.168.1.200-192.168.1.220">
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input class="sr-mono" disabled={!w} value={text ?? addrs.join(', ')} placeholder="вся сеть" onInput={(e) => setText(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && saveAddr()} />
-              {text !== null && <Btn sm kind="primary" disabled={!!bad.length} onClick={saveAddr}>Готово</Btn>}
-            </div>
-            {bad.length > 0 && <p role="alert" class="sr-small sr-callout bad">Не адрес: {bad.join(', ')}</p>}
-          </Field>
-          : <p class="sr-small sr-muted">При нескольких сетях ограничить адреса нельзя — создайте группу устройств ниже.</p>}
+        {oldAddr.length > 0 && <div class="sr-callout" style={{ marginTop: 10 }}>
+          <b>Старый фильтр адресов больше не используется.</b> Он ограничивал обработку «Только эти адреса». Уберите его, чтобы правила работали для всех клиентов из выбранных интерфейсов.
+          <div style={{ marginTop: 8 }}><Btn sm kind="ghost" onClick={clearOldAddr} disabled={!w}>Убрать фильтр адресов</Btn></div>
+        </div>}
       </div>
     </Block>
   )
@@ -95,7 +81,7 @@ function Clients() {
   const [open, setOpen] = useState<string | null>(null)
   const ids = Object.keys(clients)
   return (
-    <Block title="Группы устройств" count={ids.length || undefined} actions={<Btn sm icon="plus" aria-label="Добавить группу устройств" disabled={!w} onClick={() => setOpen('')}>Добавить</Btn>}>
+    <Block title="Клиенты" count={ids.length || undefined} actions={<Btn sm icon="plus" aria-label="Добавить клиента" disabled={!w} onClick={() => setOpen('')}>Добавить</Btn>}>
       {ids.length ? <div>{ids.map((id) => {
         const c = clients[id], users = usedBy(st.draft, id)
         const what = arr(c.mac).length ? `${arr(c.mac).length} по MAC` : arr(c.addr).length ? arr(c.addr).join(', ') : 'пусто'
@@ -103,7 +89,7 @@ function Clients() {
           <IconBtn icon="pencil" label={`Изменить ${id}`} onClick={() => setOpen(id)} />
         </Row>
       })}</div>
-        : <Empty>Групп нет. Группа нужна, чтобы правило действовало только на выбранные устройства — по MAC или по адресам.</Empty>}
+        : <Empty>Клиентов нет. Клиент нужен, чтобы правило действовало только на выбранное устройство — по MAC или по адресам.</Empty>}
       {open !== null && (open === '' || clients[open]) && <ClientEdit id={open} c={open ? clients[open] : {}} onClose={() => setOpen(null)} />}
     </Block>
   )
@@ -113,12 +99,15 @@ function ClientEdit({ id, c, onClose }: { id: string; c: Obj; onClose: () => voi
   const st = useStore(), w = canWrite()
   const [by, setBy] = useState<'mac' | 'addr'>(arr(c.addr).length ? 'addr' : 'mac')
   const [text, setText] = useState((by === 'mac' ? arr(c.mac) : arr(c.addr)).join('\n'))
+  const [dnsText, setDnsText] = useState(arr(c.dns).join('\n'))
   const [title, setTitle] = useState(id)
   const isNew = !id
   const key = title.trim() === id ? id : safeId(title.trim() || 'group', 'g')
   const taken = key !== id && !!st.draft?.clients?.[key]
   const items = split(text)
   const bad = items.filter((x) => by === 'mac' ? !MAC.test(x) : !addrOk(x))
+  const dnsItems = split(dnsText)
+  const badDns = dnsItems.filter((x) => !addrOk(x) || x.includes('/') || x.includes('-'))
   const users = usedBy(st.draft, id)
   const hosts = (st.live?.hosts ?? []).filter((h) => h.mac && !items.some((x) => x.toLowerCase() === h.mac.toLowerCase()))
   const save = () => edit((d) => {
@@ -127,6 +116,7 @@ function ClientEdit({ id, c, onClose }: { id: string; c: Obj; onClose: () => voi
     const x: Obj = { ...(id ? d.clients[id] : {}) }
     delete x.mac; delete x.addr
     x[by] = by === 'mac' ? items.map((m) => m.toLowerCase()) : items
+    if (dnsItems.length) x.dns = dnsItems; else delete x.dns
     if (id && to !== id) {
       // Переименование: ключ группы — её имя в спеке, на него ссылаются правила.
       delete d.clients[id]
@@ -139,13 +129,13 @@ function ClientEdit({ id, c, onClose }: { id: string; c: Obj; onClose: () => voi
     if (!Object.keys(d.clients!).length) delete d.clients
   })
   return (
-    <Modal title={isNew ? 'Новая группа' : id} onClose={onClose}>
+    <Modal title={isNew ? 'Новый клиент' : id} onClose={onClose}>
       <div class="sr-form">
-        <Field label="Название" hint={title.trim() && key !== title.trim() ? `В настройках steer — латиницей: ${key}` : 'Латиница, цифры, «_-.» — так группу видят правила'}>
+        <Field label="Название" hint={title.trim() && key !== title.trim() ? `В настройках steer — латиницей: ${key}` : 'Латиница, цифры, «_-.» — так клиента видят правила'}>
           <input disabled={!w} value={title} placeholder="Например, deti" onInput={(e) => setTitle(e.currentTarget.value)} />
         </Field>
-        {taken && <p role="alert" class="sr-small sr-callout bad">Группа «{key}» уже есть</p>}
-        <Group label="Как узнавать устройства">
+        {taken && <p role="alert" class="sr-small sr-callout bad">Клиент «{key}» уже есть</p>}
+        <Group label="Как узнавать клиента">
           <Seg full disabled={!w} value={by} onChange={(v) => { setBy(v); setText('') }}
             options={[{ v: 'mac', label: 'По MAC' }, { v: 'addr', label: 'По адресам' }]} />
         </Group>
@@ -160,13 +150,17 @@ function ClientEdit({ id, c, onClose }: { id: string; c: Obj; onClose: () => voi
           </Select>
         </Group>}
         {bad.length > 0 && <p role="alert" class="sr-small sr-callout bad">{by === 'mac' ? 'Не MAC' : 'Не адрес'}: {bad.join(', ')}</p>}
+        <Field label="DNS этого клиента" hint="Эти DNS-адреса разрешены клиенту всегда: DNS Guard их не блокирует и не перенаправляет. По одному в строке.">
+          <textarea rows={3} class="sr-mono" disabled={!w} value={dnsText} placeholder="192.168.13.2" onInput={(e) => setDnsText(e.currentTarget.value)} />
+        </Field>
+        {badDns.length > 0 && <p role="alert" class="sr-small sr-callout bad">Не адрес DNS: {badDns.join(', ')}</p>}
         <div class="sr-modal-actions">
-          {!isNew && <Btn kind="danger" disabled={!w || users.length > 0} title={users.length ? `Используют правила: ${users.join(', ')}` : undefined} onClick={() => { void askConfirm(`Удалить группу «${id}»?`, { title: 'Удалить группу?', ok: 'Удалить', danger: true }).then((ok) => { if (ok) { remove(); onClose() } }) }}>Удалить</Btn>}
+          {!isNew && <Btn kind="danger" disabled={!w || users.length > 0} title={users.length ? `Используют правила: ${users.join(', ')}` : undefined} onClick={() => { void askConfirm(`Удалить клиента «${id}»?`, { title: 'Удалить клиента?', ok: 'Удалить', danger: true }).then((ok) => { if (ok) { remove(); onClose() } }) }}>Удалить</Btn>}
           <span style={{ flex: 1 }} />
           <Btn onClick={onClose}>Отмена</Btn>
-          <Btn kind="primary" disabled={!w || !items.length || bad.length > 0 || taken || (isNew && !title.trim())} onClick={() => { save(); onClose() }}>Готово</Btn>
+          <Btn kind="primary" disabled={!w || !items.length || bad.length > 0 || badDns.length > 0 || taken || (isNew && !title.trim())} onClick={() => { save(); onClose() }}>Готово</Btn>
         </div>
-        {users.length > 0 && <p class="sr-small sr-muted">Удалить нельзя, пока группу используют правила: {users.join(', ')}.</p>}
+        {users.length > 0 && <p class="sr-small sr-muted">Удалить нельзя, пока клиента используют правила: {users.join(', ')}.</p>}
       </div>
     </Modal>
   )

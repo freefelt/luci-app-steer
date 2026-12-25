@@ -264,7 +264,7 @@ function Where({ rule, route }: { rule: Obj; index: number; route: RouteCtl }) {
               <div class={`sr-pick-row${on ? ' on' : part ? ' part' : ''}`}>
                 <button type="button" role="checkbox" aria-checked={on ? true : part ? 'mixed' : false} disabled={!w} onClick={() => toggle(name)}>
                   <span class="sr-tick" aria-hidden="true">{on ? <Icon name="check" size={13} /> : part ? <span class="sr-tick-part" /> : null}</span>
-                  <span>{outTitle(name, o)}{sub && <span class={`sr-small sr-any${part ? '' : ' sr-muted'}`}>{locs ? `в правиле ${locs} ${xsl ? (locs === 1 ? 'локация' : 'локаций') : (locs === 1 ? 'узел' : locs < 5 ? 'узла' : 'узлов')} из «${outTitle(name, o)}» — ниже` : xsl ? 'как в подписке · локации — ниже' : 'любой вариант · конкретные — ниже'}</span>}</span><span class="sr-badge">{kindLabel(o)}</span>
+                  <span>{outTitle(name, o)}{sub && <span class={`sr-small sr-any${part ? '' : ' sr-muted'}`}>{locs ? `в правиле ${locs} ${xsl ? (locs === 1 ? 'локация' : 'локаций') : (locs === 1 ? 'узел' : locs < 5 ? 'узла' : 'узлов')} из «${outTitle(name, o)}»` : xsl ? 'как в подписке' : 'вся подписка'}</span>}</span><span class="sr-badge">{kindLabel(o)}</span>
                   <span class="sr-pick-meta"><State tone={os.tone} text={os.text} /></span>
                 </button>
                 {part && w && <Btn sm kind="ghost" onClick={() => put({ ...rt, members: rt.members.filter((m) => !(isLocation(m) && locBase(spec, spec?.outputs?.[m]) === name)), weights: [] })}>Убрать узлы</Btn>}
@@ -338,8 +338,9 @@ function Variants({ base, o, members, disabled, onToggle }: { base: string; o: O
   const folded = !all && !q && !cc && found.length > VARIANTS_FOLD
   const shown = folded ? found.filter(({ x }, i) => i < VARIANTS_FOLD || isOn(x)) : found
   const note = <>{picked ? `Отмечено ${picked}` : 'Можно отметить конкретные'}{n !== null ? ` из ${variantsText(n)}` : ''} · без отметок правило берёт подписку целиком</>
+  if (list?.ok !== false && n !== null && n <= 1) return null
   return (
-    <Block class="sr-variants" title={<>Варианты подписки {outTitle(base, o)}</>} note={note}>
+    <Block class="sr-variants" title={<>Узлы подписки {outTitle(base, o)}</>} note={note}>
       {pending ? <p class="sr-small sr-muted">Подписка скачается при применении — потом здесь появятся её варианты.</p>
         : !hasMethod('nodes') ? <p class="sr-small sr-muted">Список вариантов появится с обновлением панели на роутере.</p>
         : !list ? <p class="sr-small sr-muted">Загружаю варианты…</p>

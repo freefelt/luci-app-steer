@@ -311,7 +311,6 @@ function facts(name: string, o: Obj, live: Live | null): string[] {
   if (k === 'awg') {
     const file = str(o.conf).replace(/^awg\//, '')
     if (!/^az-[a-f0-9]{32}\.conf$/.test(file)) f.push(file)
-    if (s.awg?.impl === 'userspace') f.push('TUN')
   }
   if (o.over) f.push(`через ${str(o.over)}`)
   if (s.node) f.push(String(s.node))

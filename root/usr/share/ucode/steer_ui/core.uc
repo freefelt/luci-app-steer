@@ -5,7 +5,7 @@ import {private_dir,trusted_dir} from 'steer_ui.plugin_catalog';
 import {active_job,job_lock,last_job,launch_core_job,plugin_job} from 'steer_ui.plugin_jobs';
 import {coexist} from 'steer_ui.read';
 
-const mirrors=['https://raw.githubusercontent.com/splify2/steer/dist/','https://gitlab.com/xyzmean/steer/-/raw/dist/'];
+const mirrors=['https://raw.githubusercontent.com/freefelt/steer/main/dist/','https://github.com/freefelt/steer/raw/main/dist/'];
 export function arch(p) {
     return release_field(p,'DISTRIB_ARCH');
 };

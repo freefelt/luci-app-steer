@@ -6,8 +6,8 @@ case "$cmd" in
 fetch)
     test "$1" = -O
     case "$3" in
-        https://raw.githubusercontent.com/splify2/steer/dist/*) mirror=primary;;
-        https://gitlab.com/xyzmean/steer/-/raw/dist/*) mirror=backup;;
+        https://raw.githubusercontent.com/freefelt/steer/main/dist/*) mirror=primary;;
+        https://github.com/freefelt/steer/raw/main/dist/*) mirror=backup;;
         *) exit 91;;
     esac
     test ! -f "$FIX/offline"

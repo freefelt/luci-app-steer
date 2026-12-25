@@ -2,7 +2,6 @@ import { render } from 'preact'
 import './app.css'
 import App from './App'
 import { setBridge, type Bridge } from './rpc'
-import { getStore, onStore } from './store'
 import { setPwa, type Pwa } from './shell'
 import { mobile as startMobile } from './mobile/Mobile'
 import { remote as startRemote } from './remote/Remote'
@@ -41,23 +40,11 @@ export function mount(node: HTMLElement, bridge: Bridge, opts?: { pwa?: Pwa; rem
   obs.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] })
   const onResize = () => syncBleed(root)
   window.addEventListener('resize', onResize)
-  // The LuCI view draws a splash before this bundle loads. Keep it until the first
-  // state (or error) arrives, then fade it out instead of flashing a spinner.
-  const cover = node.querySelector<HTMLElement>(':scope > .sr-splash')
-  let off = () => {}
-  if (cover) {
-    root.hidden = true
-    const reveal = () => {
-      if (getStore().loading) return
-      off(); root.hidden = false
-      cover.remove()
-    }
-    off = onStore(reveal)
-    queueMicrotask(reveal)
-    window.setTimeout(() => { if (cover.isConnected) { root.hidden = false; cover.remove(); off() } }, 15000)
-  }
+  // The app shell is drawn immediately. Page data is loaded in the background, like
+  // Andromeda: the LuCI splash is removed as soon as the bundle is ready.
+  node.querySelector<HTMLElement>(':scope > .sr-splash')?.remove()
   render(<App />, root)
-  return () => { off(); cover?.remove(); render(null, root); obs.disconnect(); window.removeEventListener('resize', onResize); root.remove() }
+  return () => { render(null, root); obs.disconnect(); window.removeEventListener('resize', onResize); root.remove() }
 }
 
 /** Страница /mobile/ (PWA). Экспорт, а не только поле window: сборка IIFE присваивает SteerLuci экспорты модуля. */

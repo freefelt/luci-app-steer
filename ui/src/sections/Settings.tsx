@@ -4,17 +4,17 @@ import { Icon } from '../icons'
 import { canWrite, edit, load, reloadCatalog, setFlash, useStore } from '../store'
 import { catalogServices, coreAtLeast, editPaths, hasContent, isEdited, listLabel, plural, str } from '../model'
 import { ListEditor } from './ListEditor'
-import { hasMethod, rpc, RpcError, type Check, type Diag, type PluginRow, type PluginStatus, errText } from '../rpc'
+import { hasMethod, rpc, RpcError, type Check, type Diag, type PluginRow, type PluginStatus, type UpdateStatus, errText } from '../rpc'
 import { Block, Btn, IconBtn, Modal, Page, Spin, State, SvcIco, askConfirm } from '../ui/kit'
 import type { Spec } from '../rpc'
 import { xsMasked, xsRestore } from '../xsteer'
 import pkg from '../../package.json'
 import { jobTick, startTask, taskFor } from '../ui/tasks'
+import { Lan } from './Devices'
 
 /* Плагины ядра, которые знает панель: что дают человеку. Порядок — по пользе. */
 const PLUGINS: { id: string; name: string; text: string; color: string; mark: string }[] = [
   { id: 'vless', name: 'VLESS', text: 'Подписки и узлы VLESS (Reality, XHTTP, gRPC)', color: '#5e72e4', mark: 'VL' },
-  { id: 'awg', name: 'AmneziaWG', text: 'Модуль ядра WireGuard/AmneziaWG', color: '#88171a', mark: 'WG' },
   { id: 'hysteria2', name: 'Hysteria2', text: 'Протокол по QUIC', color: '#8b5cf6', mark: 'HY' },
   { id: 'proxy', name: 'Прокси', text: 'Trojan, Shadowsocks, VMess, SOCKS, HTTP', color: '#0ea5e9', mark: 'PX' },
   { id: 'xsteer', name: 'xsteer', text: 'Подключение по приглашению или файлу профиля', color: '#334155', mark: 'XS' },
@@ -23,27 +23,18 @@ const TONE: Record<string, 'bad' | 'warn' | 'ok' | 'idle'> = { fail: 'bad', warn
 
 export default function Settings({ onRemote, version }: { onRemote?: () => void; version?: string } = {}) {
   const st = useStore()
-  const [diag, setDiag] = useState<Diag | null>(null)
-  const [dErr, setDErr] = useState('')
-  const [busy, setBusy] = useState(false)
-  const run = async () => {
-    setBusy(true); setDErr('')
-    try { setDiag(await rpc.diag()) } catch (e) { setDErr(errText(e)) }
-    setBusy(false)
-  }
-  useEffect(() => { void run() }, [])
   return (
-    <Page title="Настройки" sub="Диагностика роутера, ядро steer, плагины и списки сайтов">
+    <Page title="Настройки" sub="Ядро steer, источники трафика, плагины, списки сайтов и обновления">
       <div class="sr-cols sr-cols-wide">
         <div class="sr-stack">
-          <Health diag={diag} err={dErr} busy={busy} onRun={() => void run()} />
+          <Lan />
           <Plugins />
         </div>
         <div class="sr-stack">
           <Engine />
-          {/* В нижней панели телефона раздела «Удалённый доступ» нет: вход к нему — отсюда. */}
-          {onRemote && <Block class="sr-narrow-only" title="Удалённый доступ" actions={<Btn sm onClick={onRemote}>Открыть</Btn>}
+          {onRemote && <Block title="Удалённый доступ" actions={<Btn sm onClick={onRemote}>Открыть</Btn>}
             note="Панель этого роутера с телефона вне дома через ноду xsteer." children={null} />}
+          <UpdatesCard />
           {st.state?.mode === 'write' && <Takeover block />}
           <Lists />
           <RawSpec />
@@ -58,6 +49,30 @@ export default function Settings({ onRemote, version }: { onRemote?: () => void;
         </div>
       </div>
     </Page>
+  )
+}
+
+/* ── Обновления форка: явная проверка, без фоновой установки ───────────────── */
+function UpdatesCard() {
+  const [st, setSt] = useState<UpdateStatus | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const check = async () => {
+    setBusy(true); setErr('')
+    try { setSt(await rpc.updateStatus(true)) } catch (e) { setErr(errText(e)) }
+    setBusy(false)
+  }
+  return (
+    <Block title="Обновления" note="Проверка выпусков нашего форка SteerUI и ядра steer" actions={<Btn sm icon="refresh" disabled={busy} onClick={() => void check()}>{busy ? 'Проверяю…' : 'Проверить обновления'}</Btn>}>
+      {err && <div class="sr-callout bad" style={{ marginBottom: 8 }}>{err}</div>}
+      {!st && !err && <p class="sr-small sr-muted">Нажмите «Проверить обновления», чтобы узнать доступные версии.</p>}
+      {st && <>
+        <div class="sr-kv"><span>SteerUI</span><b>{st.ui?.version ?? '—'}{st.ui?.available ? ` → ${st.ui.latest}` : ''}</b></div>
+        <div class="sr-kv"><span>Ядро steer</span><b>{st.core?.version ?? '—'}{st.core?.available ? ` → ${st.core.latest}` : ''}</b></div>
+        {!st.ui?.available && !st.core?.available && <p class="sr-small sr-sec">Обновлений нет.</p>}
+        {(st.ui?.available || st.core?.available) && <p class="sr-small sr-sec">Обновление можно запустить из нижней плашки меню.</p>}
+      </>}
+    </Block>
   )
 }
 
@@ -92,7 +107,7 @@ function ZmUndo() {
 }
 
 /* ── Здоровье: проблемы первыми, остальное свёрнуто ───────────────────────── */
-function Health({ diag, err, busy, onRun }: { diag: Diag | null; err: string; busy: boolean; onRun: () => void }) {
+export function Health({ diag, err, busy, onRun }: { diag: Diag | null; err: string; busy: boolean; onRun: () => void }) {
   const [showOk, setShowOk] = useState(false)
   const checks = diag?.checks ?? []
   const order = (c: Check) => ({ fail: 0, warn: 1, note: 2, ok: 3 } as Record<string, number>)[c.verdict] ?? 2

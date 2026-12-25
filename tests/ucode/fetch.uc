@@ -68,10 +68,10 @@ assert(!p.hasDownloader() && !p.download(root+'ok',file,3)); probe('ok',0);
 {
     let log=[], answer={};
     const st={ghMirrors:['https://m1.test/','https://m2.test/'],coreFetch:(u,f,v)=>{ push(log,u); return answer[u] ?? (index(u,'https://m2.test/')==0 ? 200 : 0); }};
-    assert(core_fetch(st,'VERSION',file,true)==200 && length(log)==4 && log[2]=='https://m1.test/https://raw.githubusercontent.com/splify2/steer/dist/VERSION',sprintf('%J',log));
-    log=[]; answer={'https://raw.githubusercontent.com/splify2/steer/dist/VERSION':404,'https://gitlab.com/xyzmean/steer/-/raw/dist/VERSION':404};
+    assert(core_fetch(st,'VERSION',file,true)==200 && length(log)==4 && log[2]=='https://m1.test/https://raw.githubusercontent.com/freefelt/steer/main/dist/VERSION',sprintf('%J',log));
+    log=[]; answer={'https://raw.githubusercontent.com/freefelt/steer/main/dist/VERSION':404,'https://github.com/freefelt/steer/raw/main/dist/VERSION':404};
     assert(core_fetch(st,'VERSION',file,true)==404 && length(log)==2,'404 у обоих — без зеркал');
-    log=[]; answer={}; const ui='https://raw.githubusercontent.com/splify2/releases/steerui-dist/VERSION';
+    log=[]; answer={}; const ui='https://raw.githubusercontent.com/freefelt/luci-app-steer/main/dist/VERSION';
     assert(gh_fetch(st,ui,file,true)==200 && join(',',log)==ui+',https://m1.test/'+ui+',https://m2.test/'+ui,sprintf('%J',log));
     log=[]; answer={[ui]:404}; assert(gh_fetch(st,ui,file,true)==404 && length(log)==1);
 }

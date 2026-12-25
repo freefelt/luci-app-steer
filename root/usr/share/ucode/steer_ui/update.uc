@@ -6,7 +6,7 @@ import {job_lock,job_conflict,last_job,launch_update_job,plugin_job,migration_hi
 import {trusted_dir} from 'steer_ui.plugin_catalog';
 import {coexist} from 'steer_ui.read';
 
-const uiDist='https://raw.githubusercontent.com/splify2/releases/steerui-dist/', uiName='luci-app-steer';
+const uiDist='https://raw.githubusercontent.com/freefelt/luci-app-steer/main/dist/', uiName='luci-app-steer';
 const valid_target=t=>t==='core' || t==='ui';
 const invalid_target=()=>fail('invalid_args','Укажите, что обновить: ядро или панель.');
 function version(s,kind) {

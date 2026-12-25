@@ -8,8 +8,8 @@ import { needsAwg } from '../src/ui/AwgNeed'
 afterEach(() => { cleanup(); sessionStorage.clear() })
 
 test('Модуль нужен видам awg, но не любому интерфейсу или туннелю', () => {
-  expect(['awg', 'wg'].every(needsAwg)).toBe(true)
-  expect(['interface', 'xsteer', 'tunnel', 'group', 'wg0', 'warp', undefined].some(needsAwg)).toBe(false)
+  expect(needsAwg('awg')).toBe(true)
+  expect(['wg', 'interface', 'xsteer', 'tunnel', 'group', 'wg0', 'warp', undefined].some(needsAwg)).toBe(false)
 })
 
 async function openWarp(available: boolean | null, loaded = false) {

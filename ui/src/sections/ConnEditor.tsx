@@ -150,8 +150,7 @@ function EditConn({ name, onBack }: { name: string; onBack: () => void }) {
     if (!(await askConfirm(`Удалить подключение «${outTitle(name, o)}»?${note}`, { title: 'Удалить подключение?', ok: 'Удалить', danger: true }))) return
     edit((d) => { removeConnection(d, name) }); onBack()
   }
-  const known = new Set(['kind', 'device', 'conf', 'protocol', 'subscription', 'on_fail', 'over', 'members', 'pick', 'active', 'by', 'title', 'nodes', 'only', 'exclude', 'only_name', 'exclude_name', 'tags', 'ipv6', 'prefix', 'tolerance', 'interval', 'silence', 'insecure', 'url', 'idle_timeout', 'default', 'weights', 'stream', 'stream_port'])
-  if (kind === 'awg') known.add('userspace')
+  const known = new Set(['kind', 'userspace', 'device', 'conf', 'protocol', 'subscription', 'on_fail', 'over', 'members', 'pick', 'active', 'by', 'title', 'nodes', 'only', 'exclude', 'only_name', 'exclude_name', 'tags', 'ipv6', 'prefix', 'tolerance', 'interval', 'silence', 'insecure', 'url', 'idle_timeout', 'default', 'weights', 'stream', 'stream_port'])
   if (kind === 'xsteer') for (const k of xsKeys) known.add(k)
   const extra = Object.keys(o).filter((k) => !known.has(k))
 
@@ -164,7 +163,7 @@ function EditConn({ name, onBack }: { name: string; onBack: () => void }) {
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><State tone={s.tone} text={s.text} /><span class="sr-muted sr-small">↓ {bytes(b.down)} ↑ {bytes(b.up)}</span></div>
       </div>
-      {needsAwg(kind) && (!modernAwg || o.userspace === 'off') && <AwgNeed kernelOnly={modernAwg} />}
+      {needsAwg(kind) && <AwgNeed />}
       <div class="sr-cols">
         <div class="sr-stack">
           <Block title={<>Подключение{kind === 'tunnel' && <VariantsBadge name={name} o={o} />}</>}>

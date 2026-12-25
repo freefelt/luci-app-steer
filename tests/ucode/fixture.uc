@@ -9,6 +9,7 @@ p.packages=()=>({installed:false}); p.objects=()=>[]; p.residue=()=>false;
 p.devices=()=>({wg0:{up:true,type:'wireguard'}});
 p.leases=()=>'0 aa:bb:cc:dd:ee:ff 192.0.2.1 * tag\n1 11:22:33:44:55:66 192.0.2.2 old x';
 p.ethers=()=>'AA:BB:CC:DD:EE:FF Pixel-7\n00:11:22:33:44:55 192.0.2.8';
+p.arp=()=>'';
 export const methods=api(p), spec=base+'/spec.yaml';
 export function save(path,data) { assert(fs.writefile(path,data),path); };
 export const manifest={version:'v2',base_url:'https://lists.test',domain_lists:[{id:'m:youtube',name_ru:'YouTube',file:'core/a.srs.lst',format:'srs'}],categories:[]};

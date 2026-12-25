@@ -19,15 +19,20 @@ import Settings from './sections/Settings'
 import Remote from './sections/Remote'
 import ZmMigrate from './sections/ZmMigrate'
 import Zapret2 from './sections/Zapret2'
+import Requests from './sections/Requests'
+import Diagnostics from './sections/Diagnostics'
 
-export type SectionId = 'rules' | 'devices' | 'dns' | 'zapret2' | 'warp' | 'remote' | 'settings'
+export type SectionId = 'rules' | 'connections' | 'rulesList' | 'devices' | 'dns' | 'zapret2' | 'warp' | 'requests' | 'diagnostics' | 'remote' | 'settings'
 const SECTIONS: { id: SectionId; label: string; short: string; icon: string }[] = [
   { id: 'rules', label: 'Правила и VPN', short: 'Правила', icon: 'rules' },
-  { id: 'devices', label: 'Устройства', short: 'Устройства', icon: 'devices' },
+  { id: 'connections', label: 'Подключения', short: 'Подкл.', icon: 'connections' },
+  { id: 'rulesList', label: 'Правила', short: 'Правила', icon: 'list' },
+  { id: 'devices', label: 'Клиенты', short: 'Клиенты', icon: 'devices' },
   { id: 'dns', label: 'DNS', short: 'DNS', icon: 'dns' },
   { id: 'zapret2', label: 'Zapret2', short: 'Zapret2', icon: 'zapret' },
   { id: 'warp', label: 'WARP', short: 'WARP', icon: 'warp' },
-  { id: 'remote', label: 'Удалённый доступ', short: 'Снаружи', icon: 'remote' },
+  { id: 'requests', label: 'Запросы', short: 'Запросы', icon: 'requests' },
+  { id: 'diagnostics', label: 'Диагностика', short: 'Диагн.', icon: 'stethoscope' },
   { id: 'settings', label: 'Настройки', short: 'Настройки', icon: 'settings' },
 ]
 
@@ -63,11 +68,14 @@ export default function App() {
   const outs = st.draft?.outputs ?? {}
   const rulesN = st.draft?.rules?.length ?? 0
   const warpN = Object.keys(outs).filter((n) => /^(suwarp|warp-zm)[1-3]$/.test(n)).length
+  const connsN = Object.entries(outs).filter(([, o]) => o && typeof o === 'object' && o.kind !== 'group').length
   const fail = st.live?.diag.fail ?? 0
   const counts: Partial<Record<SectionId, { text: string; alarm?: boolean; title?: string }>> = {
     rules: rulesN ? { text: String(rulesN) } : undefined,
+    rulesList: rulesN ? { text: String(rulesN) } : undefined,
+    connections: connsN ? { text: String(connsN) } : undefined,
     warp: warpN ? { text: String(warpN) } : undefined,
-    settings: fail ? { text: String(fail), alarm: true, title: `Диагностика: проблем — ${fail}. Подробности в «Настройках»` } : undefined,
+    diagnostics: fail ? { text: String(fail), alarm: true, title: `Проблем — ${fail}. Подробности в «Диагностике»` } : undefined,
   }
   const n = changes()
   useEffect(() => {
@@ -137,18 +145,22 @@ export default function App() {
             <details class="sr-details"><summary>Не получается? Начать с чистой конфигурации</summary><ResetClean /></details>
           </div>
         )}
-        {st.loading ? <div class="sr-empty"><Spin /></div>
+        {st.loading ? <AppSkeleton section={section} />
           : st.loadError ? (
             <div class="sr-callout bad">Не удалось прочитать состояние steer: {st.loadError} <Btn sm onClick={() => void load()}>Повторить</Btn>
               <details class="sr-details"><summary>Не получается? Начать с чистой конфигурации</summary><ResetClean /></details></div>
           ) : noCore ? <CoreInstall /> : st.state?.mode === 'migrate_zm' ? <ZmMigrate /> : (
             <div class="sr-view" key={`${section}:${again}`}>
               {section === 'rules' && <Rules view={view} setView={setView} />}
+              {section === 'connections' && <Rules view={view} setView={setView} only="connections" />}
+              {section === 'rulesList' && <Rules view={view} setView={setView} only="rules" />}
               {section === 'devices' && <Devices />}
               {section === 'dns' && <Dns />}
               {section === 'zapret2' && <Zapret2 />}
               {section === 'warp' && <Warp />}
-              {section === 'remote' && <Remote />}
+              {section === 'requests' && <Requests />}
+              {section === 'diagnostics' && <Diagnostics />}
+              {section === 'remote' && <><Btn sm kind="ghost" onClick={() => go('settings')}>Назад в настройки</Btn><Remote /></>}
               {section === 'settings' && <Settings version={uiVer} onRemote={isRemote() ? undefined : () => go('remote')} />}
             </div>
           )}
@@ -179,6 +191,20 @@ export default function App() {
           )}
         </ChangesBar>
       )}
+    </div>
+  )
+}
+
+/** Скелет страницы: шапка и меню уже видны, данные догружаются как в Andromeda. */
+function AppSkeleton({ section }: { section: SectionId }) {
+  const label = SECTIONS.find((s) => s.id === section)?.label ?? 'Загрузка'
+  return (
+    <div class="sr-view sr-skeleton" aria-busy="true" aria-label={`Загрузка: ${label}`}>
+      <div class="sr-sk-head"><div class="sr-sk-line w40" /><div class="sr-sk-line w70" /></div>
+      <div class="sr-sk-cards">
+        {[0, 1, 2, 3].map((i) => <div class="sr-sk-card" key={i}><div class="sr-sk-line w60" /><div class="sr-sk-line w80" /><div class="sr-sk-line w30" /></div>)}
+      </div>
+      <p class="sr-small sr-muted" style={{ marginTop: 14 }}>Читаю настройки steer…</p>
     </div>
   )
 }

@@ -512,6 +512,7 @@ cat "$TD"/*.res 2>/dev/null || true
             const data=fs.readfile(src);
             return length(data)>0 && length(data)<=8*MiB && fs.writefile(tmp,data)===length(data);
         },
-        leases:()=>fs.readfile('/tmp/dhcp.leases',131072), ethers:()=>fs.readfile('/etc/ethers',131072)
+        leases:()=>fs.readfile('/tmp/dhcp.leases',131072), ethers:()=>fs.readfile('/etc/ethers',131072),
+        arp:()=>fs.readfile('/proc/net/arp',65536)
     };
 };

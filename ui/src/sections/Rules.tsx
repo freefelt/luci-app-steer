@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { rulesUsing } from '../route'
 import { Icon } from '../icons'
 import { canWrite, edit, useStore } from '../store'
-import { arr, bytes, catalogServices, coreAtLeast, forLabel, isConnection, isGenerated, isGroupedWarp, listLabel, outState, outTitle, ruleOn, str, sumBytes } from '../model'
+import { arr, bytes, catalogServices, forLabel, isConnection, isGenerated, isGroupedWarp, listLabel, outState, outTitle, ruleOn, str, sumBytes } from '../model'
 import { hasMethod, rpc, type NodePingResult, type Obj } from '../rpc'
 import { Block, Btn, Dot, IconBtn, Page, Spin, SvcIco, Switch, askConfirm, useDismiss } from '../ui/kit'
 import RuleEditor from './RuleEditor'
@@ -12,20 +12,18 @@ import { ConnCard } from './ConnCard'
 
 export type RulesView = { page: 'board' } | { page: 'rule'; index: number | 'new' } | { page: 'conn'; name: string | null }
 
-export default function Rules({ view, setView }: { view: RulesView; setView: (v: RulesView) => void }) {
+export default function Rules({ view, setView, only }: { view: RulesView; setView: (v: RulesView) => void; only?: 'connections' | 'rules' }) {
   const back = () => setView({ page: 'board' })
   if (view.page === 'rule') return <RuleEditor index={view.index} onBack={back} onIndex={(i) => setView({ page: 'rule', index: i })} />
   if (view.page === 'conn') return <ConnEditor name={view.name} onBack={back} />
-  return <Board open={setView} />
+  return <Board open={setView} only={only} />
 }
 
-function Board({ open }: { open: (v: RulesView) => void }) {
+function Board({ open, only }: { open: (v: RulesView) => void; only?: 'connections' | 'rules' }) {
   const st = useStore()
   const spec = st.draft
   const outs = spec?.outputs ?? {}
-  const modern = coreAtLeast(st.state?.core.version, '2.7.0')
-  const kernelOnly = modern && Object.values(outs).some(o => o.kind === 'awg' && o.userspace === 'off')
-  const needsModule = Object.values(outs).some(o => needsAwg(o.kind) && !(modern && o.kind === 'awg'))
+  const needsModule = Object.values(outs).some(o => needsAwg(o.kind))
   const allConns = Object.entries(outs).filter(([n, o]) => isConnection(o) && !isGenerated(n))
   const conns = allConns.filter(([n]) => !isGroupedWarp(n, outs))
   const rules = spec?.rules ?? []
@@ -41,31 +39,27 @@ function Board({ open }: { open: (v: RulesView) => void }) {
     try { const r = await rpc.nodePing(); if (r.outputs) setPings(r.outputs) } catch { /* позже */ }
     setPingBusy(false)
   }
-  const [more, setMore] = useState<Record<string, boolean>>(() => {
-    try { return JSON.parse(sessionStorage.getItem('steer-ui:more') || '{}') } catch { return {} }
-  })
-  const toggleMore = (k: string) => { const m = { ...more, [k]: !more[k] }; setMore(m); try { sessionStorage.setItem('steer-ui:more', JSON.stringify(m)) } catch { /* приватный режим */ } }
-  const connsShown = more.conns ? conns : conns.slice(0, 3)
-  const rulesShown = more.rules ? rules : rules.slice(0, 3)
   const move = (from: number, to: number) => edit((d) => { const r = d.rules!; const [x] = r.splice(from, 1); r.splice(to, 0, x) })
 
   return (
-    <Page title="Правила и VPN" sub="Правила проверяются сверху вниз — срабатывает первое совпавшее" actions={<Explain />}>
-      {(needsModule || kernelOnly) && <AwgNeed kernelOnly={kernelOnly && !needsModule} />}
-      <Block title="Подключения" count={conns.length} actions={<>
+    <Page title={only === 'connections' ? 'Подключения' : only === 'rules' ? 'Правила' : 'Правила и VPN'}
+      sub={only === 'connections' ? 'VPN, VLESS, AmneziaWG, подписки и группы; карточки показываются все'
+        : only === 'rules' ? 'Правила проверяются сверху вниз — срабатывает первое совпавшее'
+        : 'Правила проверяются сверху вниз — срабатывает первое совпавшее'} actions={<Explain />}>
+      {needsModule && <AwgNeed />}
+      {(!only || only === 'connections') && <Block title="Подключения" count={conns.length} actions={<>
         {hasMethod('node_ping') && conns.length > 0 && <Btn sm kind="ghost" disabled={pingBusy} onClick={() => void pingAll()} aria-label="Проверить задержку подключений">{pingBusy ? <Spin size={13} decorative /> : <Icon name="refresh" size={14} />}Пинг</Btn>}
         {w && <Btn sm icon="plus" title="WireGuard, AmneziaWG, xsteer, VLESS, подписка, группа" aria-label="Добавить подключение" onClick={() => open({ page: 'conn', name: null })}>Добавить</Btn>}
       </>}>
         <div class="sr-grid sr-grid-3">
-          {connsShown.map(([name, o]) => <ConnCard key={name} name={name} o={o} live={st.live} names={allConns.map(([n]) => n)} used={rulesUsing(st.draft, name).length} ping={pings[name]} onOpen={() => open({ page: 'conn', name })} />)}
+          {conns.map(([name, o]) => <ConnCard key={name} name={name} o={o} live={st.live} names={allConns.map(([n]) => n)} used={rulesUsing(st.draft, name).length} ping={pings[name]} onOpen={() => open({ page: 'conn', name })} />)}
           {!conns.length && w && <Ghost label="Добавить подключение" onClick={() => open({ page: 'conn', name: null })} />}
         </div>
-        {conns.length > 3 && <button type="button" class="sr-more-row" onClick={() => toggleMore('conns')}><Icon name={more.conns ? 'up' : 'down'} size={14} />{more.conns ? 'Свернуть' : `Показать ещё ${conns.length - 3}`}</button>}
-      </Block>
+      </Block>}
 
-      <Block title="Правила" count={rules.length} actions={w && <Btn sm icon="plus" aria-label="Добавить правило" onClick={() => open({ page: 'rule', index: 'new' })}>Добавить</Btn>}>
+      {(!only || only === 'rules') && <Block title="Правила" count={rules.length} actions={w && <Btn sm icon="plus" aria-label="Добавить правило" onClick={() => open({ page: 'rule', index: 'new' })}>Добавить</Btn>}>
         <div class="sr-grid sr-grid-3">
-          {rulesShown.map((r, i) => {
+          {rules.map((r, i) => {
             const on = ruleOn(r)
             const out = str(r.out)
             const o = outs[out]
@@ -102,8 +96,7 @@ function Board({ open }: { open: (v: RulesView) => void }) {
           })}
           {!rules.length && w && <Ghost label="Добавить правило" onClick={() => open({ page: 'rule', index: 'new' })} />}
         </div>
-        {rules.length > 3 && <button type="button" class="sr-more-row" onClick={() => toggleMore('rules')}><Icon name={more.rules ? 'up' : 'down'} size={14} />{more.rules ? 'Свернуть' : `Показать ещё ${rules.length - 3}`}</button>}
-      </Block>
+      </Block>}
 
     </Page>
   )

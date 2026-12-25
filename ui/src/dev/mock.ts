@@ -432,7 +432,9 @@ export const bridge: Bridge = {
     ...['правила ядра steer в ядре Linux', 'скачанное считается', 'трафик забирается с br-lan', 'запросы DNS заворачиваются на ядро steer', 'резолвер доменных каналов работает', 'IPv6 наружу работает'].map((what, i) => ({ id: 'ok' + i, verdict: 'ok', what, why: '' })),
   ] }),
   explain: async (a) => { await wait(300); return { ok: true, text: `${String(a?.target)} → правило «Видео и соцсети» → nl (VLESS)\nDNS: all (adg)` } },
-  dns_log: async () => ({ ok: true, upstreams: [{ name: 'adguard_doq', url: 'quic://dns.adguard-dns.com', proto: 'doq', state: 'ready', ok: 1840, fail: 2, last_ms: 23 }, { name: 'cloudflare', url: 'https://cloudflare-dns.com/dns-query', proto: 'doh', state: 'idle', ok: 112, fail: 0, last_ms: 31 }] }),
+  dns_log: async () => ({ ok: true, upstreams: [{ name: 'adguard_doq', url: 'quic://dns.adguard-dns.com', proto: 'doq', state: 'ready', ok: 1840, fail: 2, last_ms: 23 }, { name: 'cloudflare', url: 'https://cloudflare-dns.com/dns-query', proto: 'doh', state: 'idle', ok: 112, fail: 0, last_ms: 31 }], names: [{ name: 'youtube.com', channel: 'Видео', out: 'nl', count: 14, ago: 3 }, { name: 'example.org', channel: null, out: null, count: 1, ago: 98 }] }),
+  conns: async () => ({ ok: true, conns: [{ family: 'ipv4', proto: 'tcp', src: '192.168.13.8', sport: 40312, dst: '142.250.74.14', dport: 443, mark: '0x00400000', out: 'nl', state: 'established', packets: 12, bytes: 2310, reply_packets: 10, reply_bytes: 8812 }], shown: 1, total: 1, truncated: false }),
+  journal: async (a) => ({ ok: true, lines: ['02:59:36 steer[warn] failover: выход vpn_finland_piv не отвечает — трафик пока не трогаю', '04:00:57 steer[info] ctl: плагин awg: updated'].slice(0, Number(a?.limit ?? 200)).join('\n') }),
   dns_map: async a => {
     const rows = [
       { name: 'video.example', ip: '192.0.2.7', family: 4, source: 'real-ip', ttl: 170, backend: null, channel: 'Видео', out: 'home' },

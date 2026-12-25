@@ -84,7 +84,7 @@ export function plugins(p) {
     for (let row in rows) if (type(row.id)=='string') result[row.id]=row.version;
     return result;
 };
-export function hosts(leases,ethers) {
+export function hosts(leases,ethers,arp) {
     const seen={}, rows=[];
     function add(mac,ip,name) {
         if (!mac || !match(mac,/^[a-fA-F0-9]{2}(:[a-fA-F0-9]{2}){5}$/)) return;
@@ -100,6 +100,12 @@ export function hosts(leases,ethers) {
     for (let line in split(ethers ?? '','\n')) {
         const f=split(trim(split(line,'#')[0]),/[ \t]+/);
         if (f[1]) add(f[0],iptoarr(f[1]) ? f[1] : '',iptoarr(f[1]) ? '' : f[1]);
+    }
+    /* Внешний DHCP: аренды могут не обновляться, а роутер всё равно знает соседей по ARP.
+     * /proc/net/arp: IP HW-type Flags HW-address Mask Device. */
+    for (let line in split(arp ?? '','\n')) {
+        const f=split(trim(line),/[ \t]+/);
+        if (f[0] && f[3] && f[0]!='IP' && match(f[3],/^([a-fA-F0-9]{2}:){5}[a-fA-F0-9]{2}$/)) add(f[3],f[0],'');
     }
     return rows;
 };
@@ -514,11 +520,18 @@ export function reads(p) {
             if (v?.code!==0 || v.error || type(status)!='object') return core_error('status',v);
             if (!last || time()<last.at || time()-last.at>=60) { const d=diag(); if (!d.ok) return d; }
             const devices=p.devices(); if (type(devices)!='object') return fail('netifd','Нет ответа netifd.');
-            return {ok:true,at:time(),status,traffic:traffic_read(p,status),diag:last.counts,hosts:hosts(p.leases(),p.ethers()),ifaces:map(keys(devices),name=>({name,up:devices[name].up===true,kind:devices[name].devtype ?? devices[name].type ?? 'unknown'}))};
+            return {ok:true,at:time(),status,traffic:traffic_read(p,status),diag:last.counts,hosts:hosts(p.leases(),p.ethers(),p.arp?.()),ifaces:map(keys(devices),name=>({name,up:devices[name].up===true,kind:devices[name].devtype ?? devices[name].type ?? 'unknown'}))};
         },
         nodes:a=>subscription_nodes(p,a?.out),
         node_ping:a=>node_ping(p,a ?? {}),
         dns_log:()=>snapshot('dns-log'),
+        conns:()=>snapshot('conns'),
+        journal:a=>{
+            const n=type(a?.limit)=='int' && a.limit>0 ? min(500,a.limit) : 200;
+            const r=p.command(['/bin/sh','-c','logread -e steer 2>/dev/null | tail -n "$1"','sh',''+n],8);
+            const text=r?.text ?? '';
+            return {ok:true,lines:format('%s',text)};
+        },
         dns_map:a=>dns_map(p,source(p),a ?? {}),
         explain:a=>{
             let t=a?.target;

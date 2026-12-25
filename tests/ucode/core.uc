@@ -16,7 +16,7 @@ function poll(job,phase) {
 put('release',"DISTRIB_ARCH='x86_64'\n"); put('version','2.4.1\n'); put('offline','1');
 let s=m.core_status(); assert(s.ok && !s.installed && s.mgr=='apk' && s.arch=='x86_64' && !('latest' in s) && !('job' in s),s);
 const cache=p.runtime+'/core-latest'; rm('offline'); put('mirror','1'); fs.unlink(cache);
-s=m.core_status(); assert(s.latest=='2.4.1' && index(trace(),'gitlab.com/xyzmean/steer/-/raw/dist/VERSION')>=0,s);
+s=m.core_status(); assert(s.latest=='2.4.1' && index(trace(),'github.com/freefelt/steer/raw/main/dist/VERSION')>=0,s);
 rm('trace'); put('offline','1'); assert(m.core_status().latest=='2.4.1' && !trace());
 const old=json(fs.readfile(cache)); old.at-=3601; fs.writefile(cache,sprintf('%J',old)); assert(!('latest' in m.core_status())); rm('offline'); rm('mirror');
 for (let raw in ['2.4.1-beta','2.4.1\nBAD',' 2.4.1','2.4.1'+chr(0)+'bad']) {
@@ -24,7 +24,7 @@ for (let raw in ['2.4.1-beta','2.4.1\nBAD',' 2.4.1','2.4.1'+chr(0)+'bad']) {
 }
 put('version','2.4.1\n'); put('404','1'); rm('trace');
 let r=poll(start()); assert(r.code=='unavailable' && index(r.message,'Для архитектуры x86_64 готового пакета нет')>=0,r);
-assert(index(trace(),'githubusercontent.com/splify2/steer/dist/steer-core-2.4.1-1_x86_64.apk')>=0 && index(trace(),'gitlab.com/xyzmean/steer/-/raw/dist/steer-core-2.4.1-1_x86_64.apk')>=0);
+assert(index(trace(),'githubusercontent.com/freefelt/steer/main/dist/steer-core-2.4.1-1_x86_64.apk')>=0 && index(trace(),'github.com/freefelt/steer/raw/main/dist/steer-core-2.4.1-1_x86_64.apk')>=0);
 put('mirror','1'); assert(poll(start()).code=='download'); rm('404');
 for (let mgr in ['apk','opkg']) {
     if (mgr=='opkg') rm('apk');

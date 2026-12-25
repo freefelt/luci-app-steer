@@ -80,11 +80,11 @@ test('У импорта есть предпросмотр всей ссылки,
   expect(start).not.toHaveBeenCalled()
   expect(getStore().draft?.outputs?.amnezia2).toBeUndefined()
   fireEvent.click(button('Импортировать'))
-  await screen.findByRole('group', { name: /Режим туннеля/ })
+  await screen.findByText('Файл профиля')
   const ids = start.mock.calls[0][0].drafts
   expect(ids).toHaveLength(3)
   expect(start).toHaveBeenCalledWith({ data: 'vpn://NEVER', drafts: ids })
-  expect(getStore().draft?.outputs).toMatchObject({ amnezia: { kind: 'direct' }, amnezia2: { ...row, userspace: 'auto' }, amnezia2_2: outputs[1], amnezia2_3: outputs[2] })
+  expect(getStore().draft?.outputs).toMatchObject({ amnezia: { kind: 'direct' }, amnezia2: { ...row }, amnezia2_2: outputs[1], amnezia2_3: outputs[2] })
   expect(JSON.stringify([getStore(), sessionStorage])).not.toContain('NEVER')
   expect(getStore().files).toEqual({})
   discard()
@@ -114,16 +114,12 @@ test('Файл .conf проходит предпросмотр, изменени
   expect(document.body.textContent).not.toContain('NEVER')
 })
 
-test('AWG в TUN не требует установки kmod, обфускация и пир меняются только в файле с ревизией', async () => {
+test('AWG kernel-only: обфускация и пир меняются только в файле с ревизией', async () => {
   const module = vi.fn(), save = vi.fn().mockResolvedValue({ ok: true })
   await setup({ apply: save, awg_status: module,
     awg_options: async () => ({ editable: true, path: 'awg/home.conf', rev: 'sha256:wg', sections: [{ Jc: '5', HeaderProtectionKey: '***' }, {}, { AdvancedSecurity: 'true' }] }) })
   render(<ConnEditor name="home" onBack={() => {}} />)
   await screen.findByText(/Обфускация AmneziaWG/)
-  fireEvent.click(screen.getByRole('group', { name: /Режим туннеля/ }).querySelector('button')!)
-  fireEvent.click(screen.getByRole('option', { name: /required/ }))
-  expect(module).not.toHaveBeenCalled()
-  expect(getStore().draft?.outputs?.home.userspace).toBe('required')
   fireEvent.click(screen.getByText(/Обфускация AmneziaWG/))
   expect((screen.getByLabelText('HeaderProtectionKey') as HTMLInputElement).value).toBe('')
   input(/^H4$/, '200-299'); input(/^I5$/, '<r 24>'); input(/^S4$/, '15')
@@ -133,11 +129,8 @@ test('AWG в TUN не требует установки kmod, обфускаци
   expect(save.mock.calls[0][0].files).toEqual([{ path: 'awg/home.conf', rev: 'sha256:wg', awg: [{ H4: '200-299', I5: '<r 24>', S4: '15' }, {}, { PersistentKeepalive: '10-20' }] }])
 })
 
-test('Счётчики AWG зависят от реализации', () => {
-  const { rerender } = render(<AwgState status={{ live: true, impl: 'userspace' }} />)
-  expect(screen.getByText(/TUN/)).toBeTruthy()
-  expect(screen.queryByText('Принято')).toBeNull()
-  rerender(<AwgState status={{ live: true, impl: 'wireguard', peers: 1, handshake_ago: 0, rx: 100, tx: 0 }} />)
+test('Счётчики AWG', () => {
+  render(<AwgState status={{ live: true, impl: 'amneziawg', peers: 1, handshake_ago: 0, rx: 100, tx: 0 }} />)
   expect(screen.getByText('0 с назад')).toBeTruthy()
   expect(screen.getByText('100 Б')).toBeTruthy()
   expect(screen.getByText('0 Б')).toBeTruthy()

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { ago, bytes, str } from '../model'
 import { hasMethod, rpc, type AwgLive, type AwgOptions, type Obj } from '../rpc'
-import { addFile, awgDraft, canWrite, edit, getStore, removeFile, useStore } from '../store'
+import { addFile, awgDraft, canWrite, getStore, removeFile, useStore } from '../store'
 import { Block, Btn, Field, Group, Row, State } from '../ui/kit'
 import { Select } from '../ui/Select'
 import { AmneziaImport } from './Amnezia'
@@ -10,7 +10,7 @@ export function AwgState({ status }: { status?: AwgLive }) {
   if (!status || typeof status.live !== 'boolean') return null
   return <Block title="Состояние туннеля" class="sr-xs-status">
     <State tone={status.live ? 'ok' : 'bad'} text={status.live ? 'Устройство доступно' : 'Устройство недоступно'} />
-    {status.impl && <Row label="Реализация">{status.impl === 'userspace' ? 'TUN (userspace)' : status.impl}</Row>}
+    {status.impl && <Row label="Реализация">{status.impl}</Row>}
     {status.peers !== undefined && <Row label="Пиров">{status.peers}</Row>}
     {status.endpoint && <Row label="Адрес пира"><span class="sr-mono">{status.endpoint}</span></Row>}
     {status.handshake_ago !== undefined && <Row label="Последнее рукопожатие">{status.handshake_ago === null ? 'Ещё не было' : ago(status.handshake_ago)}</Row>}
@@ -20,17 +20,10 @@ export function AwgState({ status }: { status?: AwgLive }) {
 }
 
 export function AwgFields({ name, o }: { name: string; o: Obj }) {
-  const st = useStore(), w = canWrite() && !st.applying
-  const mode = str(o.userspace) || 'auto', conf = str(o.conf) || 'awg/' + name + '.conf'
+  const st = useStore()
+  const conf = str(o.conf) || 'awg/' + name + '.conf'
   const path = conf.replace(/^\/etc\/steer\//, '').replace(/^\.\//, '')
   return <>
-    <Group label="Режим туннеля (userspace)" hint="В полной сборке Steer туннель работает без модуля AmneziaWG или WireGuard через TUN. Для этого нужны kmod-tun и запущенная служба Steer.">
-      <Select aria-label="Режим туннеля" value={mode} disabled={!w} onChange={e => edit(d => { d.outputs![name].userspace = e.target.value })}>
-        <option value="auto">auto · Модуль, при его отсутствии TUN</option>
-        <option value="required">required · Всегда TUN</option>
-        <option value="off">off · Только модуль Linux</option>
-      </Select>
-    </Group>
     <Row label="Файл профиля"><span class="sr-small sr-mono" style={{ overflowWrap: 'anywhere' }}>{conf.startsWith('/') ? conf : '/etc/steer/' + conf}</span></Row>
     {hasMethod('awg_options') && <Options key={name + path + st.state?.rev} name={name} path={path} />}
     {canWrite() && <details class="sr-details sr-xs-details">

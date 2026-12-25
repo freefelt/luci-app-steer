@@ -5,7 +5,7 @@ import { canWrite, edit, getStore, useStore } from '../store'
 import { DnsBindings } from './DnsBindings'
 import { arr, coreAtLeast, isConnection, isGenerated, outTitle, safeId, str, uniqueKey } from '../model'
 import { hasMethod, rpc, type DnsUp, type Obj, type Spec } from '../rpc'
-import { Block, Btn, Field, IconBtn, ListText, Modal, Page, Seg, State, SvcIco, Switch } from '../ui/kit'
+import { Block, Btn, Field, Group, IconBtn, ListText, Modal, Page, Seg, State, SvcIco, Switch } from '../ui/kit'
 import { Select } from '../ui/Select'
 import { Num } from '../ui/Num'
 
@@ -171,6 +171,8 @@ export default function Dns() {
         </Block>
       </div>
 
+      <Guard />
+
       {coreAtLeast(st.state?.core.version, '2.7.0') && hasMethod('dns_map') && st.base?.dns?.export_map !== false && dns.export_map !== false &&
         <DnsBindings key={st.state?.rev} />}
       {add && <AddServer onClose={() => setAdd(false)} />}
@@ -304,5 +306,59 @@ function CacheTtl({ dns, disabled }: { dns: Obj; disabled: boolean }) {
         {bad && <p role="alert" class="sr-small sr-callout bad">«Не меньше» больше, чем «не больше» — ядро такое не примет.</p>}
       </div>
     </details>
+  )
+}
+
+
+/* ── DNS Guard: главный DNS, чужие DNS и исключения ───────────────────────────── */
+function Guard() {
+  const st = useStore(), w = canWrite()
+  const dns = (st.draft?.dns as Obj | undefined) ?? {}
+  const g = (dns.guard as Obj | undefined) ?? {}
+  const on = g.enabled === true
+  const mode = str(g.other) || 'block'
+  const setG = (k: string, v: unknown) => edit((x) => {
+    x.dns ??= {}
+    const d = x.dns as Obj
+    const q = (d.guard as Obj | undefined) ?? {}
+    if (v === undefined || v === '') delete q[k]
+    else q[k] = v as never
+    if (Object.keys(q).length) d.guard = q
+    else delete d.guard
+  })
+  return (
+    <Block title="DNS Guard" note="Главный DNS разрешён всегда. Остальные DNS клиентов — по выбранному режиму; можно перечислить всегда разрешённые адреса. Пока только IPv4.">
+      <div class="sr-form">
+        <Row2 label="Перехватывать DNS клиентов" hint={on ? 'Главный DNS и разрешённые адреса пропускаются, остальные — по режиму' : 'Выключено — DNS клиентов обрабатывает обычный заворот Steer'}>
+          <Switch on={on} disabled={!w} label="DNS Guard" onChange={(v) => setG('enabled', v || undefined)} />
+        </Row2>
+        {on && <>
+          <Field label="Главный DNS" hint="IPv4-адрес DNS-сервера, который должен работать всегда (например, AdGuard Home в сети)">
+            <input class="sr-mono" disabled={!w} value={str(g.main)} placeholder="192.168.1.2" onInput={(e) => setG('main', e.currentTarget.value.trim())} />
+          </Field>
+          <Group label="Остальные DNS">
+            <Seg full value={mode} disabled={!w} onChange={(v) => setG('other', v)} options={[
+              { v: 'block', label: 'Блокировать' },
+              { v: 'redirect', label: 'На главный' },
+              { v: 'allow', label: 'Разрешить' },
+            ]} />
+            <p class="sr-small sr-muted" style={{ marginTop: 6 }}>
+              {mode === 'block' ? 'DNS, кроме главного и разрешённых, отклоняются.'
+                : mode === 'redirect' ? 'DNS, кроме главного и разрешённых, перенаправляются на главный.'
+                : 'DNS не перехватывается; дальше работают обычные правила Steer.'}
+            </p>
+          </Group>
+          <Row2 label="Только внешние DNS" hint="DNS роутера и локальные адреса не трогать">
+            <Switch on={!!g.only_external} disabled={!w} label="Только внешние DNS" onChange={(v) => setG('only_external', v || undefined)} />
+          </Row2>
+          <Row2 label="Блокировать DoT" hint="TCP 853; доступно только в режиме «Блокировать»">
+            <Switch on={!!g.block_dot} disabled={!w || mode !== 'block'} label="Блокировать DoT" onChange={(v) => setG('block_dot', v || undefined)} />
+          </Row2>
+          <Field label="Всегда разрешённые DNS" hint="Адреса DNS-серверов через запятую; они не блокируются и не перенаправляются">
+            <ListText disabled={!w} class="sr-mono" value={arr(g.allow)} placeholder="1.1.1.1, 8.8.8.8" onChange={(v) => setG('allow', v)} />
+          </Field>
+        </>}
+      </div>
+    </Block>
   )
 }

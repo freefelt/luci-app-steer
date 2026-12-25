@@ -227,9 +227,10 @@ const I1_OPTS: { v: ZmI1Mode; label: string }[] = [
   { v: 'custom', label: 'QUIC SNI' }, { v: 'none', label: 'Нет' },
 ]
 
-export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
+export function WarpZm({ onBestEndpoint, onPickEndpoint, mode = 'full' }: {
   onBestEndpoint?: (ep: string | undefined) => void
   onPickEndpoint?: (ep: string) => void
+  mode?: 'list' | 'full'
 } = {}) {
   const st = useStore()
   const w = canWrite()
@@ -389,11 +390,11 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
 
   return (
     <Block title="Туннели WARP" note="AmneziaWG на роутере: подбор точек, гибкие параметры и автопочинка">
-      <p class="sr-small sr-sec" style={{ marginBottom: 12 }}>
+      {mode !== 'list' && <p class="sr-small sr-sec" style={{ marginBottom: 12 }}>
         Роутер получает ключи WARP, поднимает интерфейсы <span class="sr-mono">suwarp1…3</span> и подбирает точки входа Cloudflare:
         рукопожатие, RTT, джиттер, потери, HTTPS и регион выхода (<span class="sr-mono">SEEN AS</span>).
         {!cfg.no_santa && <> Если API Cloudflare недоступен напрямую, может использоваться внешний генератор (<span class="sr-mono">santa-atmo.ru</span>).</>}
-      </p>
+      </p>}
 
       {tunnels.length > 0 && (
         <div class="sr-list" style={{ marginBottom: 12 }}>
@@ -431,6 +432,7 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
       {err && <div class="sr-callout bad" style={{ marginBottom: 12 }} role="alert">{err}</div>}
       {note && <div class="sr-callout" style={{ marginBottom: 12 }}>{note}</div>}
 
+      {mode !== 'list' && <>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <span class="sr-small sr-sec">Туннелей</span>
         <Seg value={count} disabled={!w || !!job || sending} options={[{ v: '1', label: '1' }, { v: '2', label: '2' }, { v: '3', label: '3' }]} onChange={setCount} />
@@ -440,6 +442,8 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
         {!tunnels.length && (s?.keys ?? 0) > 0 && <Btn kind="ghost" disabled={!w || !!job || sending} onClick={() => void run('forget')}>Удалить ключи</Btn>}
       </div>
 
+      </>}
+
       {devices.length > 0 && !groupOk && (
         <div class="sr-callout" style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>{inGroup ? 'Не все поднятые туннели входят в группу «WARP».' : 'Туннели подняты, но ещё не объединены в группу «WARP» в подключениях Steer.'}</span>
@@ -447,6 +451,7 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
         </div>
       )}
 
+      {mode !== 'list' && <>
       <details class="sr-details" style={{ marginTop: 14 }}>
         <summary><Icon name="chevron" size={14} />Параметры подбора и AmneziaWG</summary>
         <div class="sr-form" style={{ marginTop: 10 }}>
@@ -628,6 +633,9 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
         </div>
       </details>
 
+      </>}
+
+      {mode !== 'list' && <>
       {scanItems.length > 0 && (
         <details class="sr-details" style={{ marginTop: 12 }}>
           <summary><Icon name="chevron" size={14} />Результаты последнего подбора ({scanItems.length})</summary>
@@ -668,6 +676,9 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
         </details>
       )}
 
+      </>}
+
+      {mode !== 'list' && <>
       {tunnels.length > 0 && af && (
         <div style={{ marginTop: 16, display: 'grid', gap: 8 }}>
           <Group label="Автопочинка" hint={`До ${afMax} попыток на туннель: точечно чинит проблемный туннель (с откатом при неудаче), проверяет WAN и RU-узлы; на 3–4-й попытке перевыпускает ключи.`}>
@@ -684,6 +695,9 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
         </div>
       )}
 
+      </>}
+
+      {mode !== 'list' && <>
       {devices.length > 0 && (groupOk || (inGroup && coreWarps.length > 0)) && (
         <div style={{ marginTop: 16, display: 'grid', gap: 10 }}>
           {groupOk && <p class="sr-small sr-muted">Группа «WARP» в подключениях — выберите «WARP» в правилах на вкладке «Правила и VPN» и нажмите «Сохранить и применить».</p>}
@@ -697,6 +711,9 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
         </div>
       )}
 
+      </>}
+
+      {mode !== 'list' && <>
       <div style={{ marginTop: 16 }}>
         <Field label={outs[ZM_OWN] ? 'Свой конфиг в группе «WARP» — заменить' : 'Свой конфиг AmneziaWG или WireGuard в группу «WARP»'} hint="Встанет первым в группе: пока он работает, трафик идёт через него, иначе — через WARP">
           <textarea rows={6} class="sr-mono" disabled={!w} value={own} placeholder={'[Interface]\nPrivateKey = …\nAddress = …\nJc = …\n\n[Peer]\nPublicKey = …\nEndpoint = …'} onInput={(e) => setOwn((e.target as HTMLTextAreaElement).value)} />
@@ -709,6 +726,7 @@ export function WarpZm({ onBestEndpoint, onPickEndpoint }: {
           }}>{outs[ZM_OWN] ? 'Заменить конфиг' : 'Добавить в группу'}</Btn>
         </div>
       </div>
+      </>}
     </Block>
   )
 }

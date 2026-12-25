@@ -95,7 +95,7 @@
 .sr-block-note { color: var(--an-text-muted); }
 .sr-count { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--an-accent-soft); color: var(--an-accent); }
 .sr-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
-.sr-grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.sr-grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .sr-cols { display: grid; gap: 12px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
 
 /* Плитка: вложенное стекло тоном */
@@ -331,7 +331,7 @@
 .sr-rule-out .sr-muted { overflow: hidden; text-overflow: ellipsis; }
 .sr-more { white-space: nowrap; flex: none; }
 .sr-rule .sr-chip { max-width: 190px; }
-.sr-grid.sr-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sr-grid.sr-grid-3 { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 @media (max-width: 900px) { .sr-grid.sr-grid-3 { grid-template-columns: 1fr; } }
 .sr-more-row { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 6px; border-radius: 10px; border: 1px dashed var(--an-glass-border); color: var(--an-text-secondary); font-size: 13px; }
 .sr-more-row:hover { background: var(--an-glass-hover); }
@@ -1052,3 +1052,20 @@ button.sr-svc:disabled { cursor: not-allowed; }
 .sr-list-entry + .sr-list-entry { border-top: 1px solid var(--an-glass-border); }
 .sr-list-entry > .sr-mono { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr-list-entry.add { color: var(--an-success); }
+
+/* «Запросы»: строки лога имён, соединений и трафика. */
+.sr-req-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; font-size: 12px; color: var(--an-text-muted); }
+.sr-req-out { color: var(--an-text-secondary); font-family: var(--an-font-mono); font-size: 12px; }
+
+/* Журнал ядра: длинные строки без горизонтальной прокрутки всей страницы. */
+.sr-journal { margin: 0; padding: 10px 12px; max-height: 55vh; overflow: auto; border: 1px solid var(--an-glass-border); border-radius: 10px; background: var(--an-glass-field); font: 12px/1.5 var(--an-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--an-text-secondary); }
+
+/* Скелет загрузки: шапка уже на экране, содержимое догружается. */
+.sr-skeleton { padding-top: 4px; }
+.sr-sk-head { display: grid; gap: 8px; margin-bottom: 18px; }
+.sr-sk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.sr-sk-card { display: grid; gap: 10px; min-height: 110px; padding: 14px; border: 1px solid var(--an-glass-border); border-radius: 14px; background: var(--an-glass-tint); }
+.sr-sk-line { height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--an-glass-border), var(--an-glass-hover), var(--an-glass-border)); background-size: 200% 100%; animation: sr-shimmer 1.3s linear infinite; }
+.sr-sk-line.w30 { width: 30%; } .sr-sk-line.w40 { width: 40%; } .sr-sk-line.w60 { width: 60%; } .sr-sk-line.w70 { width: 70%; } .sr-sk-line.w80 { width: 80%; }
+@keyframes sr-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sr-sk-line { animation: none; } }

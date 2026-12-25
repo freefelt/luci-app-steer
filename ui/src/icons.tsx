@@ -3,6 +3,8 @@ import type { JSX } from 'preact'
 
 const P: Record<string, string> = {
   rules: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
+  connections: 'M7 3v5a3 3 0 0 0 3 3h4a3 3 0 0 1 3 3v7M7 8h4a3 3 0 0 1 3 3v9',
+  requests: 'M3 3v18h18M7 15l4-4 3 3 5-7',
   zapret: 'M13 2 4 14h7l-1 8 9-12h-7Z',
   dns: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10Z',
   devices: 'M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8M10 19v-3.96 3.15M7 19h5M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z',
