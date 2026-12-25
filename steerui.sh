@@ -61,7 +61,7 @@ files=""
 if [ "$want_core" = 1 ]; then
 	say "Ядро Steer"
 	ver=$(fetch "$CORE_RAW/VERSION" "$TMP/CORE_VERSION" && tr -d ' \r\n' < "$TMP/CORE_VERSION")
-	printf '%s' "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(ka[0-9]+)?$' || die "странная версия ядра: $ver"
+	printf '%s' "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)*$' || die "странная версия ядра: $ver"
 	name="steer-core-$ver-1_$ARCH.$EXT"
 	have=$(installed_ver steer-core)
 	expected=""
