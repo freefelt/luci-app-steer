@@ -333,7 +333,7 @@ function Guard() {
           <Switch on={on} disabled={!w} label="DNS Guard" onChange={(v) => setG('enabled', v || undefined)} />
         </Row2>
         {on && <>
-          <Field label="Главный DNS" hint="IPv4-адрес DNS-сервера, который должен работать всегда (например, AdGuard Home в сети)">
+          <Field label="Главный DNS" hint="IPv4-адрес обычного DNS-фильтра на порту 53: AdGuard Home, Pi-hole и другие">
             <input class="sr-mono" disabled={!w} value={str(g.main)} placeholder="192.168.1.2" onInput={(e) => setG('main', e.currentTarget.value.trim())} />
           </Field>
           <Group label="Остальные DNS">
@@ -358,6 +358,19 @@ function Guard() {
             <ListText disabled={!w} class="sr-mono" value={arr(g.allow)} placeholder="1.1.1.1, 8.8.8.8" onChange={(v) => setG('allow', v)} />
           </Field>
         </>}
+        <details class="sr-details" style={{ marginTop: 10 }}>
+          <summary>Как встроить DNS-фильтр: AdGuard Home, Pi-hole или другой</summary>
+          <div class="sr-small" style={{ marginTop: 6 }}>
+            <p>DNS Guard — универсальный вход для любого локального DNS-фильтра, который отвечает обычным DNS по IPv4 на порту 53. Цепочка: клиенты → фильтр → его upstream-серверы.</p>
+            <ol>
+              <li>Укажите IPv4-адрес фильтра в поле «Главный DNS».</li>
+              <li>Включите DNS Guard и выберите «Блокировать» или «На главный», чтобы клиенты не могли спрашивать другие DNS. Пункт «Разрешить» отключает эту защиту.</li>
+              <li>В самом фильтре настройте upstream-серверы. Для локальных имён и PTR настройте в нём пересылку на dnsmasq роутера или DNS rewrites.</li>
+              <li>Если фильтр в локальной сети использует DNS роутера, включите «Только внешние DNS»: локальные запросы не перехватываются. Это также разрешает клиентам обращаться к локальному DNS.</li>
+            </ol>
+            <p>При включённом DNS Guard клиентский DNS не проходит через резолвер Steer: доменные правила и fake-IP Steer для этих запросов не работают. DNS Guard пока только IPv4. DoH/DoQ он не блокирует; DoT блокируется только в режиме «Блокировать» с включённой опцией.</p>
+          </div>
+        </details>
       </div>
     </Block>
   )
