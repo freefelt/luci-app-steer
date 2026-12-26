@@ -368,7 +368,7 @@ function Guard() {
               <li>В фильтре задайте upstream-сервером Steer: <span class="sr-mono">IP-роутера:5300</span> (AdGuard Home) или <span class="sr-mono">IP-роутера#5300</span> (Pi-hole), а не внешний DNS.</li>
               <li>Убедитесь, что нет петли: dnsmasq и <span class="sr-mono">dns.other</span> не должны возвращать запросы обратно в фильтр или в <span class="sr-mono">steer dnsd</span>.</li>
             </ol>
-            <p>AdGuard Home/Pi-hole при этом видит реальные IP клиентов: DNS Guard сохраняет исходный адрес. А <span class="sr-mono">steer dnsd</span> видит все запросы как запросы одного IP фильтра, поэтому правила Steer, привязанные к конкретному клиенту, устройства не различат. Если upstream фильтра ведёт во внешний DNS напрямую, доменные правила и fake-IP Steer для этих запросов не работают.</p>
+            <p>AdGuard Home/Pi-hole при этом видит реальные IP клиентов: DNS Guard сохраняет исходный адрес. <span class="sr-mono">steer dnsd</span> видит запросы как запросы одного IP фильтра: его счётчики клиентов и журнал DNS будут считать всё одним клиентом. Но привязка правил Steer (<span class="sr-mono">for</span>) применяется в nftables по реальному IP устройства, поэтому доменные правила маршрутизации для конкретных клиентов продолжают различаться. Если upstream фильтра ведёт во внешний DNS напрямую, доменные правила и fake-IP Steer для этих запросов не работают.</p>
             <p>DNS Guard пока только IPv4. DoH/DoQ он не блокирует; DoT блокируется только в режиме «Блокировать» с включённой опцией.</p>
           </div>
         </details>
